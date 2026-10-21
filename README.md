@@ -26,14 +26,14 @@ Reproduce every dataset in the report: `code/scripts/run_experiments.sh`. Live d
 code/
   pom.xml
   src/main/java/redsim/
-    Main.java, Scenario.java   CLI entry point; wires config into a runnable simulation
-    config/                    SimulationConfig, ConfigLoader
-    sim/                       Event, Simulator, RandomStreams
-    packet/                    Packet
-    queue/                     QueueDiscipline, DropTailQueue, RedQueue, RedParameters, DropReason
-    gateway/                   Gateway (queue + bottleneck link), arrival/transmission events
-    traffic/                   TrafficSource, PoissonSource, ParetoSource
-    stats/                     TraceRecorder (CSV), FlowStats, JainFairness, SummaryReport
+    Main.java                  command line entry point
+    config/                    simulation parameters and config loading
+    sim/                       discrete event engine (events, scheduler, seeded RNGs)
+    packet/                    packet representation
+    queue/                     RED and Drop Tail queue disciplines
+    gateway/                   bottleneck router: queue + outgoing link
+    traffic/                   Poisson and Pareto traffic sources
+    stats/                     CSV traces, per-flow stats, Jain Fairness Index
   src/test/java/redsim/        JUnit 5 tests, mirroring the main packages
   configs/                     One .properties file per experiment, plus base and demo
   scripts/                     run_experiments.sh, demo.sh, plot_results.py
