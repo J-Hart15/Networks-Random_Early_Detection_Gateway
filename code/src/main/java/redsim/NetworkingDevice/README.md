@@ -1,0 +1,1 @@
+A device on the network capable of packet transmission and reception
