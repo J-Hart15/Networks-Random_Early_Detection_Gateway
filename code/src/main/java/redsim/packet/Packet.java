@@ -1,5 +1,7 @@
 package redsim.packet;
 
+import redsim.NetworkingDevice.*;
+
 public class Packet {
     // ID of next packet to be created
     // Ensures all packets have unique ID's 
@@ -15,8 +17,8 @@ public class Packet {
     }
 
     private int id;
-    private String sender;      // Sender of this packet. Should be updated every time the packet is passed along
-    private String destination; // We could do this as "Gateway or Sink or Sender1"
+    private NetworkingDevice sender;      // Sender of this packet. Should be updated every time the packet is passed along
+    private NetworkingDevice destination; // We could do this as "Gateway or Sink or Sender1"
     private int size;           // Size in Bytes 
     private int timestamp;      // Time packet sent, in milliseconds since simulation began
     private PacketType type;    // DATA if this is sent from a sender or ACK if acknowledging arrival of another packet
@@ -25,7 +27,7 @@ public class Packet {
     // Doing it this way avoids complication of subclassing
     private int ackOtherPacketID;        
     
-    public Packet(String sender, String destination, int size, int timestamp, PacketType type, int ackOtherPacketID) {
+    public Packet(NetworkingDevice sender, NetworkingDevice destination, int size, int timestamp, PacketType type, int ackOtherPacketID) {
 
         if (type == PacketType.ACK && ackOtherPacketID < 0) { 
             throw new IllegalArgumentException("Acknowledgement packets must reference another packet's ID");
@@ -52,7 +54,7 @@ public class Packet {
      * 
      * @param sender who is sending the ACK. May NOT be the same as final destination of this packet (gateway sends ACK for packet destined to SINK)
      */
-    public Packet generateACKForThisPacket(String sender, int timestamp) {
+    public Packet generateACKForThisPacket(NetworkingDevice sender, int timestamp) {
         return new Packet(sender, this.destination, 0, timestamp, PacketType.ACK, this.id);
     }
 
@@ -60,11 +62,11 @@ public class Packet {
         return id;
     }
 
-    public String getSender() {
+    public NetworkingDevice getSender() {
         return sender;
     }
 
-    public String getDestination() {
+    public NetworkingDevice getDestination() {
         return destination;
     }
 
