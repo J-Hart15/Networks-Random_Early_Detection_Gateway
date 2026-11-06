@@ -19,10 +19,21 @@ public class DiscreteEventSimulator {
     // Milliseconds since simulation time began
     private int currentMillisecond = 0;
 
+    // The millisecond which is the last millisecond of the simulation. I.e. if this is 1589018941 then we simulate that ms and then quit
+    private int endTimestamp;
+
+    // This should naturally order the events by activationTime but needs to be tested
     private PriorityQueue<Event> eventQueue;
 
-    public DiscreteEventSimulator() {
-
+    /***
+     * 
+     * @param endTimestamp      End time of the simulation
+     * @param startingEvents    Initial PriorityQueue of events that begins the event execution.
+     *                          Should include an event for all sources sending their initial packet
+     */
+    public DiscreteEventSimulator(int endTimestamp, PriorityQueue<Event> startingEvents) {
+        this.endTimestamp = endTimestamp;
+        this.eventQueue = startingEvents;
     }
 
     // Get current simulation time millisecond
@@ -33,5 +44,20 @@ public class DiscreteEventSimulator {
     // Need to actually learn how priority queue works
     public void ScheduleEvent(Event e) {
         eventQueue.add(e);
+    }
+
+    public void StartSimulation() {
+       //This could probably break since if there are no events -> then no events will ever be added by another event
+        while (currentMillisecond < endTimestamp) {
+            if (eventQueue.size() == 0)
+                continue;
+
+            while (eventQueue.peek().GetActivationTime() == currentMillisecond) {
+                Event currentEvent = eventQueue.poll();
+                currentEvent.OnActivated();
+            }
+
+            currentMillisecond += 1;
+        }
     }
 }
