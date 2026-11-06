@@ -22,12 +22,9 @@ import redsim.traffic.TrafficSource;
     
     // Event signals to the source that is has a new packet to send, including packet information
     SourceGetsNewPacketEvent
-
-
-
 */
 
-public abstract class Event {
+public abstract class Event implements Comparable<Event> {
     private int activationTime;
 
     Event(int activationTime) {
@@ -38,6 +35,11 @@ public abstract class Event {
 
     public int GetActivationTime() {
         return activationTime;
+    }
+
+    // This should be correct, as compareTo should return negative if this is less than other
+    public int compareTo(Event o) {
+        return o.GetActivationTime() - this.activationTime;
     }
 
 

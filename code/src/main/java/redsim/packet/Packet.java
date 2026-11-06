@@ -20,7 +20,7 @@ public class Packet {
     private NetworkingDevice sender;      // Sender of this packet. Should be updated every time the packet is passed along
     private NetworkingDevice destination; // We could do this as "Gateway or Sink or Sender1"
     private int size;           // Size in Bytes 
-    private int timestamp;      // Time packet sent, in milliseconds since simulation began
+    private int timestamp;      // Time packet sent, in milliseconds since simulation began (for logging)
     private PacketType type;    // DATA if this is sent from a sender or ACK if acknowledging arrival of another packet
     // If this is ACK packet this is the ID of the packet this acknowledges
     // else dummy field not needed
@@ -52,10 +52,12 @@ public class Packet {
 
     /** Make a packet to acknowledge receipt of this data packet
      * 
-     * @param sender who is sending the ACK. May NOT be the same as final destination of this packet (gateway sends ACK for packet destined to SINK)
+     * @param sender        who is sending the ACK. May NOT be the same as final destination of this packet (gateway sends ACK for packet destined to SINK)
+     * @param destination   who is receiving the ACK
+     * @param timestamp     when the packet was sent (for logging)
      */
-    public Packet generateACKForThisPacket(NetworkingDevice sender, int timestamp) {
-        return new Packet(sender, this.destination, 0, timestamp, PacketType.ACK, this.id);
+    public Packet generateACKForThisPacket(NetworkingDevice sender, NetworkingDevice destination, int timestamp) {
+        return new Packet(sender, destination, 0, timestamp, PacketType.ACK, this.id);
     }
 
     public int getID() {
