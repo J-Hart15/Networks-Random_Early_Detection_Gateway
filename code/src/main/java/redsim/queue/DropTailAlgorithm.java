@@ -14,5 +14,10 @@ public final class DropTailAlgorithm {
         this.qFront = 0;
         this.qBack = 0;
     }
+
+    // helper method for incrementing index w/ wraparound
+    private int increment(int i) {
+        return (i + 1) % queue.length;
+    }
     
 }
