@@ -42,5 +42,13 @@ public final class DropTailAlgorithm {
             return Decision.ADMIT;
         }
     }
+
+    // pop a packet from the queue
+    public Packet popPacket() {
+        int index = this.qFront; // store index before incrementing
+        this.qFront = increment(this.qFront);
+
+        return queue[index];
+    }
     
 }
