@@ -3,6 +3,13 @@ package redsim.queue;
 import redsim.packet.Packet;
 
 public final class DropTailAlgorithm {
+
+    public enum Decision {
+        // admit or drop incoming packet
+        ADMIT,
+        DROP
+    }
+
     /* Fields */
     private final Packet[] queue;
     private int qFront, qBack; // indexes for froont of queue and back of queue
