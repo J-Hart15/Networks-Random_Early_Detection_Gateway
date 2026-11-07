@@ -12,7 +12,7 @@ public final class DropTailAlgorithm {
 
     /* Fields */
     private final Packet[] queue;
-    private int qFront, qBack; // indexes for froont of queue and back of queue
+    private int qFront, qBack; // indexes for front of queue and back of queue
 
     /* Methods */
     // Constructor
@@ -24,6 +24,7 @@ public final class DropTailAlgorithm {
 
     // helper method for incrementing index w/ wraparound
     private int increment(int i) {
+
         return (i + 1) % queue.length;
     }
 
@@ -31,11 +32,13 @@ public final class DropTailAlgorithm {
     public Decision onPacketArrival(Packet p) {
         if (this.qFront == increment(this.qBack)) {
             // the queue is full --> drop packet
+
             return Decision.DROP;
         } else {
             // the queue has room --> admit packet
             queue[this.qBack] = p;
             this.qBack = increment(this.qBack);
+
             return Decision.ADMIT;
         }
     }
