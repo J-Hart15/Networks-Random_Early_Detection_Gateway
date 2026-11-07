@@ -26,5 +26,18 @@ public final class DropTailAlgorithm {
     private int increment(int i) {
         return (i + 1) % queue.length;
     }
+
+    // Decision method
+    public Decision onPacketArrival(Packet p) {
+        if (this.qFront == increment(this.qBack)) {
+            // the queue is full --> drop packet
+            return Decision.DROP;
+        } else {
+            // the queue has room --> admit packet
+            queue[this.qBack] = p;
+            this.qBack = increment(this.qBack);
+            return Decision.ADMIT;
+        }
+    }
     
 }
