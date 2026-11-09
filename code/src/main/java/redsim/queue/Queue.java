@@ -20,4 +20,10 @@ public class Queue {
         this.qFront = 0;
         this.qBack = 0;
     }
+
+    // helper method for incrementing index w/ wraparound
+    protected int increment(int i) {
+
+        return (i + 1) % queue.length;
+    }
 }

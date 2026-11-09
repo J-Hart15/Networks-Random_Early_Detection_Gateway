@@ -10,12 +10,6 @@ public final class DropTailAlgorithm extends Queue {
         super(qSize);
     }
 
-    // helper method for incrementing index w/ wraparound
-    private int increment(int i) {
-
-        return (i + 1) % queue.length;
-    }
-
     // Decision method
     public Decision onPacketArrival(Packet p) {
         if (this.qFront == increment(this.qBack)) {
