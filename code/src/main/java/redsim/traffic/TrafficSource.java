@@ -22,7 +22,7 @@ public class TrafficSource implements NetworkingDevice {
 
     }
 
-    public void SendPacket() {
+    public void SendPacket(Packet packet) {
 
     }
     
