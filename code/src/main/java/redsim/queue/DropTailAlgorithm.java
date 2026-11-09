@@ -2,30 +2,12 @@ package redsim.queue;
 
 import redsim.packet.Packet;
 
-public final class DropTailAlgorithm {
-
-    public enum Decision {
-        // admit or drop incoming packet
-        ADMIT,
-        DROP
-    }
-
-    /* Fields */
-    private final Packet[] queue;
-    private int qFront, qBack; // indexes for front of queue and back of queue
+public final class DropTailAlgorithm extends Queue {
 
     /* Methods */
     // Constructor
     public DropTailAlgorithm(int qSize) {
-        this.queue = new Packet[qSize]; // create queue
-        this.qFront = 0;
-        this.qBack = 0;
-    }
-
-    // helper method for incrementing index w/ wraparound
-    private int increment(int i) {
-
-        return (i + 1) % queue.length;
+        super(qSize);
     }
 
     // Decision method
@@ -41,14 +23,6 @@ public final class DropTailAlgorithm {
 
             return Decision.ADMIT;
         }
-    }
-
-    // pop a packet from the queue
-    public Packet popPacket() {
-        int index = this.qFront; // store index before incrementing
-        this.qFront = increment(this.qFront);
-
-        return queue[index];
     }
     
 }
