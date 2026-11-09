@@ -101,4 +101,20 @@ public abstract class Event implements Comparable<Event> {
             source.GetNewPacketToSend(this.packet);
         }
     }
+
+    // Source waits for ACK from 
+    public class AckTimeoutEvent extends Event {
+        private int packetId;
+        private NetworkingDevice device;
+
+        public AckTimeoutEvent(int activationTime, NetworkingDevice device) {
+            super(activationTime);
+
+            this.device = device;
+        }
+
+        public void OnActivated() {
+            device.OnACKTimeout(packetId);
+        }
+    }
 }

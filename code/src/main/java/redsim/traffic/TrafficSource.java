@@ -29,4 +29,8 @@ public class TrafficSource implements NetworkingDevice {
     public void OnTransmissionComplete(int packetId) {
 
     }
+
+    public void OnACKTimeout(int packetId) {
+
+    }
 }
