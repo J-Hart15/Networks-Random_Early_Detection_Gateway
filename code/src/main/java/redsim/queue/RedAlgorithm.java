@@ -1,4 +1,5 @@
 package redsim.queue;
+//import redsim.config.ConfigFile;
 
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -6,24 +7,6 @@ import java.util.random.RandomGenerator;
 
 //Gateway Algo - Figure 1
 
-/*
-public static void packetMarkProb()
-{
-    for each packet arrival - check buffer?
-        float avg = calc mean queu size
-        if (minQueueSize <= avg && avg < maxQueueSize){
-            p = calc prob
-
-            with probability p:
-                mark arriving packets
-        }
-
-        else if (maxQueueSize <=avg){
-            mark all arriving packet
-        }
-}
-
-*/
 /**
  * The Random Early Detection gateway algorithm, as given in Figure 2
  *
