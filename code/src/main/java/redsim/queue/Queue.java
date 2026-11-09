@@ -26,4 +26,26 @@ public class Queue {
 
         return (i + 1) % queue.length;
     }
+
+    // pop a packet from the queue
+    public Packet popPacket() {
+        int index = this.qFront; // store index before incrementing
+        this.qFront = increment(this.qFront);
+
+        return queue[index];
+    }
+    // push packet to queue
+    protected boolean pushPacket(Packet p) {
+        if (this.qFront == increment(this.qBack)) {
+            // the queue is full --> fail to add
+
+            return false;
+        } else {
+            // the queue has room --> admit packet
+            queue[this.qBack] = p;
+            this.qBack = increment(this.qBack);
+
+            return true;
+        }
+    }
 }
