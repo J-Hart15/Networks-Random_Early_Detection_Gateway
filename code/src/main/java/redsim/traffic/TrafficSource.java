@@ -39,6 +39,8 @@ public class TrafficSource implements NetworkingDevice {
 
     public void GetNewPacketToSend(Packet packet) {
         this.packetsToSend.add(packet);
+
+        // TODO if we are not actively transmitting a packet already, begin transmitting a packet now
     }
 
     public void ReceivePacket(Packet packet) {
