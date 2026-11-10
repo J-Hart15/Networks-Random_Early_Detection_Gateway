@@ -1,6 +1,7 @@
 package redsim.sim;
 
 import java.util.PriorityQueue;
+import java.util.concurrent.PriorityBlockingQueue;
 
 /*
 From README.md:
@@ -59,5 +60,9 @@ public class DiscreteEventSimulator {
 
             currentMillisecond += 1;
         }
+    }
+
+    public PriorityQueue<Event> GetQueue() {
+        return this.eventQueue;
     }
 }
