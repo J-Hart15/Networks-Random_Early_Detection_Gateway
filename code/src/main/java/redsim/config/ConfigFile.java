@@ -17,5 +17,10 @@ public class ConfigFile {
     // public static final RandomGenerator random;
 
     public ConfigFile(String[] args) {
+        if (args.length !=0) {
+            for(String arg : args) {
+                continue;
+            }
+        }
     }
 }
