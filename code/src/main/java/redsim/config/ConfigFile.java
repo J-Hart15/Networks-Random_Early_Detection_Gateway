@@ -18,7 +18,7 @@ public class ConfigFile {
     // public static final double typicalTransmissionTime;
     // public static final RandomGenerator random;
 
-    public ConfigFile(String[] args) {
+    public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
         double wq;
         double minTh;
