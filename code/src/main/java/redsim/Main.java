@@ -39,16 +39,12 @@ public class Main
         }
         //1.c
         for (String cliArgs : args){
-            if (!cliArgs.startsWith("--") || !cliArgs.contains("=") || !cliArgs.startsWith("--config_path ")) continue;
+            if (!cliArgs.startsWith("--") || !cliArgs.startsWith("--config_path ")) continue;
 
             String keyVal [] = cliArgs.substring(2).split("=",2);
             props.setProperty(keyVal[0], keyVal[1]);
         }
 
-        long seed       = Long.parseLong(req(props, "seed"));
-        int durationMs = Integer.parseInt(req(props, "duration_ms"));
-        String queueType  = req(props, "queue.type");
-        double wq         = Double.parseDouble(req(props, "red.wq"));
         
         //2. Random Engine
 
