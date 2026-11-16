@@ -1,12 +1,9 @@
 package redsim;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Properties;
+import redsim.ConfigFile;
 
+import java.io.IOException;
+import java.util.ArrayList;
 
 public class Main
 {
@@ -14,41 +11,30 @@ public class Main
     {
         
     }
-    
-
     public static void main(String []args)
     {
         //1. Load configs
-        Properties props = new Properties();
 
         //Default read from config file  
         //Config file needs to ba .properties file
         String configPath = "config/ConfigFile.properties";
+        ArrayList<String> arrayListArgs = new ArrayList<>();
 
+        //--thing=$$
         //1.a
         for (String cliArgs : args){
-            if (cliArgs.startsWith("--config_path")){
-                configPath = cliArgs.substring("--config_path".length());
+            if (!cliArgs.startsWith("--")) continue; 
+
+            if (cliArgs.startsWith("--config_path="))
+            {
+                configPath = cliArgs.substring("--config_path=".length());
             }
+            arrayListArgs.add(cliArgs);
         }
-        // 1.b
-        try (Reader reader = Files.newBufferedReader(Path.of(configPath), StandardCharsets.UTF_8)) {
-            props.load(reader);
-        } catch (IOException e) {
-            throw new IllegalStateException("Unable to load configuration file " + configPath, e);
-        }
-        //1.c
-        for (String cliArgs : args){
-            if (!cliArgs.startsWith("--") || !cliArgs.startsWith("--config_path ")) continue;
+        String[] cleanedArgs = arrayListArgs.toArray(new String [^0^]);
 
-            String keyVal [] = cliArgs.substring(2).split("=",2);
-            props.setProperty(keyVal[0], keyVal[1]);
-        }
-
-        
+        ConfigFile configs = new ConfigFile(configPath, cleanedArgs);
         //2. Random Engine
-
-        
 
         //3. Inialize sim
 
