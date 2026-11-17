@@ -1,10 +1,10 @@
 package redsim;
-
-import redsim.ConfigFile;
-
-import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.random.RandomGenerator;
 
+import redsim.config.ConfigFile;
 public class Main
 {
     public Main() 
@@ -14,27 +14,24 @@ public class Main
     public static void main(String []args)
     {
         //1. Load configs
-
-        //Default read from config file  
-        //Config file needs to ba .properties file
-        String configPath = "config/ConfigFile.properties";
-        ArrayList<String> arrayListArgs = new ArrayList<>();
-
-        //--thing=$$
-        //1.a
-        for (String cliArgs : args){
-            if (!cliArgs.startsWith("--")) continue; 
-
-            if (cliArgs.startsWith("--config_path="))
-            {
-                configPath = cliArgs.substring("--config_path=".length());
-            }
-            arrayListArgs.add(cliArgs);
+        String configPath = "configs/base.properties";
+        List<String> cleanArgs = new ArrayList<>();
+        for (String a : args) {
+            if (a.startsWith("--config=")) configPath = a.substring("--config=".length());
+            else cleanArgs.add(a);
         }
-        String[] cleanedArgs = arrayListArgs.toArray(new String [^0^]);
+        ConfigFile cfg;
+        try {
+            cfg = new ConfigFile(configPath, cleanArgs.toArray(new String[0]));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.err.println("error: " + e.getMessage());
+            System.err.println("usage: java -jar redsim.jar [--config=path] [--key=value ...]");
+            System.exit(1);
+            return;
+        }
 
-        ConfigFile configs = new ConfigFile(configPath, cleanedArgs);
         //2. Random Engine
+        RandomGenerator masterRandom = new Random(cfg.seed);
 
         //3. Inialize sim
 
