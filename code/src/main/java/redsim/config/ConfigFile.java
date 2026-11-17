@@ -17,6 +17,7 @@ public class ConfigFile {
     // public static final double maxP;
     // public static final double typicalTransmissionTime;
     // public static final RandomGenerator random;
+    public static final long seed;
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
@@ -26,6 +27,7 @@ public class ConfigFile {
         double maxP;
         double typicalTransmissionTime;
         RandomGenerator random;
+        long seed;
 
         // overwrite with args
         if (args.length !=0) {
