@@ -39,6 +39,6 @@ public abstract class Event implements Comparable<Event> {
 
     // This should be correct, as compareTo should return negative if this is less than other
     public int compareTo(Event o) {
-        return o.GetActivationTime() - this.activationTime;
+        return this.activationTime - o.GetActivationTime();
     }
 }
