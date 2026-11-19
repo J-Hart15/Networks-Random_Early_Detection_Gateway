@@ -17,9 +17,14 @@ public class ConfigFile {
     // public static final double maxP;
     // public static final double typicalTransmissionTime;
     // public static final RandomGenerator random;
-    public static final long seed;
-    public static final int sourceCount;
-    public static final String outputDir;
+    
+    // public static final long seed;
+    // public static final int sourceCount;
+    // public static final String outputDir;
+    // public static final int qBufferSize;
+    // public static final int sinkGatewayPropDelay;
+    // public static final int[] sourceChannelDataRateInbps;
+    // public static final double[]sourcePacketTravelTimeToGateway
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
