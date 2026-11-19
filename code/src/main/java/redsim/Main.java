@@ -65,8 +65,25 @@ public class Main
         FlowStats flowStatsWriter = new FlowStats();
 
         //5. Initalize Topology
+        Queue queue;
+        if (cfg.queueType.equalsIgnoreCase("DropTail")){
+            queue = new DropTailAlgorithm(cfg.qBufferSize);
+        } else {
+            queue = new RedQueue(cfg.qBufferSize, RedAlgorithm(cfg.wq, cfg.minTh, cfg.maxTh, cfg.maxP, cfg.typicalTransmissionTime, REDRandom));
+        } 
+
+        Gateway gateway = new Gateway(sim);
+        Sink sink = new Sink(sim, gateway, cfg.sinkGatewayPropDelay); //
+
+        //gateway.setSink(sink); //Do we need the gateway to know where sink is 
 
         //6. Start Sources
+        //Can Properties files do arrays for the diff source settings?
+        //DO Sources need to use random gen?
+        TrafficSource[] sourcesArray = new TrafficSource[cfg.sourceCount]; 
+        for(int i = 0; i < cfg.sourceCount-1; i++){
+            TrafficSource [i]src = new TrafficSource(sim, gateway, cfg.sourceChannelDataRateInbps[i], cfg.sourcePacketTravelTimeToGateway[i]); //for setting Need bits/bytes per second and prop delay
+        }
 
         //7. Console output if demo
 
