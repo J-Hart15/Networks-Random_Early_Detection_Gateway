@@ -3,11 +3,12 @@ package redsim.gateway;
 import redsim.NetworkingDevice.*;
 import redsim.sim.DiscreteEventSimulator;
 import redsim.packet.*;
+import redsim.queue.*;
 
 public class Gateway implements NetworkingDevice {
     private DiscreteEventSimulator eventSimulator;
 
-    public Gateway(DiscreteEventSimulator eventSimulator) {
+    public Gateway(DiscreteEventSimulator eventSimulator, Queue queue) {
         this.eventSimulator = eventSimulator;
     }
 
