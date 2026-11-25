@@ -60,8 +60,9 @@ public class Main {
             //5. Topology
             Queue queue = cfg.queueType.equalsIgnoreCase("DROPTAIL")
                     ? new DropTailAlgorithm(cfg.qBufferSize)
-                    : new RedQueue(cfg.qBufferSize, new RedAlgorithm(cfg.wq, cfg.minTh, cfg.maxTh, cfg.maxP,
-                                                                     cfg.typicalTransmissionTime, redRandom));
+                    : new RedAlgorithm(cfg.qBufferSize, cfg.wq, cfg.minTh, cfg.maxTh, cfg.maxP,
+                                            cfg.typicalTransmissionTime, redRandom);
+                                            
             //TODO: add trace, stats at Gateway
             Gateway gateway = new Gateway(sim, queue);
             Sink sink = new Sink(sim, gateway, cfg.sinkGatewayPropDelay);
