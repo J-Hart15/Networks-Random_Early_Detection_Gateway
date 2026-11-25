@@ -1,5 +1,6 @@
 package redsim.queue;
-//import redsim.config.ConfigFile;
+
+import redsim.packet.Packet;
 
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -41,17 +42,7 @@ import java.util.random.RandomGenerator;
  */
 
 
-public final class RedAlgorithm {
-
-    /** What to do with an arriving packet. In this simulator a marked packet is dropped. */
-    public enum Decision {
-        /** avg below minth, or the random test passed: admit the packet. */
-        ADMIT,
-        /** minth &lt;= avg &lt; maxth and the packet was marked with probability pa. */
-        RAND_DROP,
-        /** avg &gt;= maxth: every arriving packet is marked. */
-        FORCED_DROP
-    }
+public final class RedAlgorithm extends Queue{
 
     // Fixed parameters in Config/
     private final double wq;
@@ -79,8 +70,11 @@ public final class RedAlgorithm {
      * @param typicalTransmissionTime  s, the transmission time of a typical packet, in seconds
      * @param random                   seeded generator used for the "with probability pa" test
      */
-    public RedAlgorithm(double wq, double minTh, double maxTh, double maxP,
+    public RedAlgorithm(int qSize, double wq, double minTh, double maxTh, double maxP,
                         double typicalTransmissionTime, RandomGenerator random) {
+                            
+        super(qSize);
+
         if (!(wq > 0.0 && wq <= 1.0)) {
             throw new IllegalArgumentException("wq must be in (0, 1]: " + wq);
         }
@@ -103,13 +97,20 @@ public final class RedAlgorithm {
         this.random = Objects.requireNonNull(random, "random");
     }
 
+    @Override
+    public Decision onPacketArrival(Packet p, double time) {
+        Decision d = decide(queueSize(), time);
+        if (d != Decision.ADMIT) return d;
+        return pushPacket(p) ? Decision.ADMIT : Decision.BUFFER_FULL;
+    }
+
     /**
      * Runs Figure 2's per-arrival steps: updates avg, then decides whether to mark the packet.
      *
      * @param q    instantaneous queue size seen by the arriving packet, before it is enqueued
      * @param time current simulated time, in seconds
      */
-    public Decision onPacketArrival(int q, double time) {
+    public Decision decide(int q, double time) {
         updateAverage(q, time);
 
         if (avg >= minTh && avg < maxTh) {
@@ -154,6 +155,7 @@ public final class RedAlgorithm {
         }
 
     /** Figure 2, "when queue becomes empty": records the start of the idle period. */
+    @Override
     public void onQueueEmpty(double time) {
         qTime = time;
     }

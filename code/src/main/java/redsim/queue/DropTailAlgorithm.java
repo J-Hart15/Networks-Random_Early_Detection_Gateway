@@ -11,18 +11,10 @@ public final class DropTailAlgorithm extends Queue {
     }
 
     // Decision method
-    public Decision onPacketArrival(Packet p) {
-        if (this.qFront == increment(this.qBack)) {
-            // the queue is full --> drop packet
-
-            return Decision.DROP;
-        } else {
-            // the queue has room --> admit packet
-            queue[this.qBack] = p;
-            this.qBack = increment(this.qBack);
-
-            return Decision.ADMIT;
-        }
+    //This method was already in Queue just need to override, didnt need to repeat logic
+    @Override
+    public Decision onPacketArrival(Packet p, double time) {
+        return pushPacket(p) ? Decision.ADMIT : Decision.BUFFER_FULL;
     }
     
 }
