@@ -1,5 +1,8 @@
 package redsim.config;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
 import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 
@@ -28,6 +31,22 @@ public class ConfigFile {
         double typicalTransmissionTime = 0.0;
         RandomGenerator random;
         int randomSeed = 42;
+
+        // get properties from file
+        Properties loadProps = new Properties();
+        try (FileInputStream inputFile = new FileInputStream(configPath)){
+            loadProps.load(inputFile);
+
+            wq = Double.parseDouble(loadProps.getProperty("wq"));
+            minTh = Double.parseDouble(loadProps.getProperty("minTh"));
+            maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
+            maxP = Double.parseDouble(loadProps.getProperty("maxP"));
+            typicalTransmissionTime = Double.parseDouble(loadProps.getProperty("typicalTransmissionTime"));
+            randomSeed = Integer.parseInt(loadProps.getProperty("randomSeed"));
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
         // overwrite with args
         if (args.length !=0) {
