@@ -51,7 +51,24 @@ public class ConfigFile {
         // overwrite with args
         if (args.length !=0) {
             for(String arg : args) {
-                continue;
+                if (arg.startsWith("--wq=")) {
+                    wq = Double.parseDouble(arg.substring(5));
+                }
+                if (arg.startsWith("--minTh=")) {
+                    minTh = Double.parseDouble(arg.substring(8));
+                }
+                if (arg.startsWith("--maxTh=")) {
+                    maxTh = Double.parseDouble(arg.substring(8));
+                }
+                if (arg.startsWith("--maxP=")) {
+                    maxP = Double.parseDouble(arg.substring(7));
+                }
+                if (arg.startsWith("--typicalTransmissionTime=")) {
+                    typicalTransmissionTime = Double.parseDouble(arg.substring(26));
+                }
+                if (arg.startsWith("--randomSeed=")) {
+                    randomSeed = Integer.parseInt(arg.substring(13));
+                }
             }
         }
 
