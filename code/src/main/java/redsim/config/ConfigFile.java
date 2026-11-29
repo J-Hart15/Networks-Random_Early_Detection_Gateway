@@ -63,8 +63,14 @@ public class ConfigFile {
         double typicalTransmissionTime = 0.0;
         RandomGenerator random;
         long seed = 42;
-        int sourceCount;
-        String outputDir;
+        int sourceCount = 2;
+        String outputDir = "";
+        String queueType = "DropTailAlgorithm";
+        int simDuration = 60;
+        boolean demoRun = true;
+        int qBufferSize = 32;
+        int sinkGatewayPropDelay = 30;
+        int packetSizeBytes = 8;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -77,6 +83,14 @@ public class ConfigFile {
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
             typicalTransmissionTime = Double.parseDouble(loadProps.getProperty("typicalTransmissionTime"));
             seed = Integer.parseInt(loadProps.getProperty("seed"));
+            sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
+            outputDir = loadProps.getProperty("outputDir");
+            queueType = loadProps.getProperty("queueType");
+            simDuration = Integer.parseInt(loadProps.getProperty("simDuration"));
+            demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
+            qBufferSize = Integer.parseInt(loadProps.getProperty("qBufferSize"));
+            sinkGatewayPropDelay = Integer.parseInt(loadProps.getProperty("sinkGatewayPropDelay"));
+            packetSizeBytes = Integer.parseInt(loadProps.getProperty("packetSizeBytes"));
             
         } catch (IOException e) {
             e.printStackTrace();
@@ -103,6 +117,30 @@ public class ConfigFile {
                 if (arg.startsWith("--seed=")) {
                     seed = Integer.parseInt(arg.substring(7));
                 }
+                if (arg.startsWith("--sourceCount=")) {
+                    sourceCount = Integer.parseInt(arg.substring(14));
+                }
+                if (arg.startsWith("--outputDir=")) {
+                    outputDir = arg.substring(12);
+                }
+                if (arg.startsWith("--queueType=")) {
+                    queueType = arg.substring(12);
+                }
+                if (arg.startsWith("--simDuration=")) {
+                    simDuration = Integer.parseInt(arg.substring(14));
+                }
+                if (arg.startsWith("--demoRun=")) {
+                    demoRun = Boolean.parseBoolean(arg.substring(10));
+                }
+                if (arg.startsWith("--qBufferSize=")) {
+                    qBufferSize = Integer.parseInt(arg.substring(14));
+                }
+                if (arg.startsWith("--sinkGatewayPropDelay=")) {
+                    sinkGatewayPropDelay = Integer.parseInt(arg.substring(23));
+                }
+                if (arg.startsWith("--packetSizeBytes=")) {
+                    packetSizeBytes = Integer.parseInt(arg.substring(18));
+                }
             }
         }
 
@@ -117,5 +155,13 @@ public class ConfigFile {
         this.typicalTransmissionTime = typicalTransmissionTime;
         this.random = random;
         this.seed = seed;
+        this.sourceCount = sourceCount;
+        this.outputDir = outputDir;
+        this.queueType = queueType;
+        this.simDuration = simDuration;
+        this.demoRun = demoRun;
+        this.qBufferSize = qBufferSize;
+        this.sinkGatewayPropDelay = sinkGatewayPropDelay;
+        this.packetSizeBytes = packetSizeBytes;
     }
 }
