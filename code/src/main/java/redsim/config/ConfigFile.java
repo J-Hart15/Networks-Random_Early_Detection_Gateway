@@ -20,12 +20,13 @@ public class ConfigFile {
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
-        double wq;
-        double minTh;
-        double maxTh;
-        double maxP;
-        double typicalTransmissionTime;
+        double wq = 0.0;
+        double minTh = 0.0;
+        double maxTh = 0.0;
+        double maxP = 0.0;
+        double typicalTransmissionTime = 0.0;
         RandomGenerator random;
+        int randomSeed = 42;
 
         // overwrite with args
         if (args.length !=0) {
