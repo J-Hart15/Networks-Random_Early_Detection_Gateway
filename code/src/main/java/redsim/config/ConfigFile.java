@@ -1,6 +1,7 @@
 package redsim.config;
 
 import java.util.random.RandomGenerator;
+import java.util.random.RandomGeneratorFactory;
 
 /**
  * @param wq                       queue weight for the EWMA, in (0, 1]
@@ -34,6 +35,9 @@ public class ConfigFile {
                 continue;
             }
         }
+
+        // make random
+        random = RandomGeneratorFactory.of("L32X64MixRandom").create(randomSeed);
 
         // assign the local variables to the static final variables
         this.wq = wq;
