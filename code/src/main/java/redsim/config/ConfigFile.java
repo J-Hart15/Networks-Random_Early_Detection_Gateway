@@ -63,6 +63,8 @@ public class ConfigFile {
         double typicalTransmissionTime = 0.0;
         RandomGenerator random;
         long seed = 42;
+        int sourceCount;
+        String outputDir;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -79,10 +81,6 @@ public class ConfigFile {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
-        long seed;
-        int sourceCount;
-        String outputDir;
 
         // overwrite with args
         if (args.length !=0) {
