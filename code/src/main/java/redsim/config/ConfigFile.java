@@ -11,12 +11,12 @@ import java.util.random.RandomGenerator;
  * @param random                   seeded generator used for the "with probability pa" test
  */
 public class ConfigFile {
-    // public static final double wq;
-    // public static final double minTh;
-    // public static final double maxTh;
-    // public static final double maxP;
-    // public static final double typicalTransmissionTime;
-    // public static final RandomGenerator random;
+    public final double wq;
+    public final double minTh;
+    public final double maxTh;
+    public final double maxP;
+    public final double typicalTransmissionTime;
+    public final RandomGenerator random;
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
@@ -35,5 +35,11 @@ public class ConfigFile {
         }
 
         // assign the local variables to the static final variables
+        this.wq = wq;
+        this.minTh = minTh;
+        this.maxTh = maxTh;
+        this.maxP = maxP;
+        this.typicalTransmissionTime = typicalTransmissionTime;
+        this.random = random;
     }
 }
