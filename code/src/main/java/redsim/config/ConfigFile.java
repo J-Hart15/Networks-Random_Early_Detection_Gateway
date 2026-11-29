@@ -163,5 +163,12 @@ public class ConfigFile {
         this.qBufferSize = qBufferSize;
         this.sinkGatewayPropDelay = sinkGatewayPropDelay;
         this.packetSizeBytes = packetSizeBytes;
+
+        // Make the arrays
+        this.sourceChannelDataRateInbps = new int[this.sourceCount];
+        this.sourcePacketTravelTimeToGateway = new int[this.sourceCount];
+        this.sourceModel = new String[this.sourceCount];
+        this.sourcePacketsPerSecond = new double[this.sourceCount];
+        this.sourceParetoAlpha = new double[this.sourceCount];
     }
 }
