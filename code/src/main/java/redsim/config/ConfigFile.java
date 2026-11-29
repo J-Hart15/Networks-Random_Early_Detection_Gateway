@@ -62,7 +62,7 @@ public class ConfigFile {
         double maxP = 0.0;
         double typicalTransmissionTime = 0.0;
         RandomGenerator random;
-        int randomSeed = 42;
+        long seed = 42;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -74,7 +74,7 @@ public class ConfigFile {
             maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
             typicalTransmissionTime = Double.parseDouble(loadProps.getProperty("typicalTransmissionTime"));
-            randomSeed = Integer.parseInt(loadProps.getProperty("randomSeed"));
+            seed = Integer.parseInt(loadProps.getProperty("seed"));
             
         } catch (IOException e) {
             e.printStackTrace();
@@ -102,14 +102,14 @@ public class ConfigFile {
                 if (arg.startsWith("--typicalTransmissionTime=")) {
                     typicalTransmissionTime = Double.parseDouble(arg.substring(26));
                 }
-                if (arg.startsWith("--randomSeed=")) {
-                    randomSeed = Integer.parseInt(arg.substring(13));
+                if (arg.startsWith("--seed=")) {
+                    seed = Integer.parseInt(arg.substring(7));
                 }
             }
         }
 
         // make random
-        random = RandomGeneratorFactory.of("L32X64MixRandom").create(randomSeed);
+        random = RandomGeneratorFactory.of("L32X64MixRandom").create(seed);
 
         // assign the local variables to the static final variables
         this.wq = wq;
@@ -118,5 +118,6 @@ public class ConfigFile {
         this.maxP = maxP;
         this.typicalTransmissionTime = typicalTransmissionTime;
         this.random = random;
+        this.seed = seed;
     }
 }
