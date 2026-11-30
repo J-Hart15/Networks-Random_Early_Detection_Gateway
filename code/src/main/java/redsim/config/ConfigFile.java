@@ -39,10 +39,12 @@ public class ConfigFile {
     public final double maxP;
     public final RandomGenerator random;
     public final double typicalTransmissionTime;  // seconds, derived: packetSizeBytes * 8 / linkBps
+    // TODO: Add int linkBps // approximation for the rate across transmission medium
 
     // Sink
     public final int sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
 
+    // TODO: init values for arrays
     // TrafficSource (index i = flow id)
     public final int[] sourceChannelDataRateInbps;       // constructor
     public final int[] sourcePacketTravelTimeToGateway;  // constructor, ms
