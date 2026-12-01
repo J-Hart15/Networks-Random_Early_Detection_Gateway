@@ -1,7 +1,7 @@
 package redsim.sim;
 
 import java.util.PriorityQueue;
-import java.util.concurrent.PriorityBlockingQueue;
+import java.util.ArrayList;
 
 /*
 From README.md:
@@ -25,6 +25,7 @@ public class DiscreteEventSimulator {
 
     // This should naturally order the events by activationTime but needs to be tested
     private PriorityQueue<Event> eventQueue;
+    private ArrayList<Event> pastEvents;
 
     /***
      * 
@@ -35,6 +36,8 @@ public class DiscreteEventSimulator {
     public DiscreteEventSimulator(int endTimestamp, PriorityQueue<Event> startingEvents) {
         this.endTimestamp = endTimestamp;
         this.eventQueue = startingEvents;
+
+        this.pastEvents = new ArrayList<Event>();
     }
 
     // Get current simulation time millisecond
@@ -55,6 +58,7 @@ public class DiscreteEventSimulator {
 
             while (eventQueue.peek().GetActivationTime() == currentMillisecond) {
                 Event currentEvent = eventQueue.poll();
+                pastEvents.add(currentEvent);
                 currentEvent.OnActivated();
             }
 
