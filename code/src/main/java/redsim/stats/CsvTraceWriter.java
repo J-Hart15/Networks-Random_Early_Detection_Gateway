@@ -19,28 +19,31 @@ public class CsvTraceWriter implements AutoCloseable {
         
     }
 
-    public void logArrival(int timeMs, int packetId, int sourceID, int queueLen, double avg, String decision, String event){
-        outWriter.printf(Locale.ROOT, "%d,%s,%d,%d,%d,%.6f,,%s\n", timeMs, event, packetId, sourceID, queueLen, avg, decision);
+    public void logArrival(double timeMs, int packetId, int sourceID, int queueLen, double avg, String decision, String event){
+        outWriter.printf(Locale.ROOT, "%.5f,%s,%d,%d,%d,%.6f,,%s\n", timeMs, event, packetId, sourceID, queueLen, avg, decision);
     }
-    public void logDeparture(int timeMs, int packetId, int sourceID, int queueLen, double avg, int queuingDelayMs, String event){
-        outWriter.printf(Locale.ROOT, "%d,%s,%d,%d,%d,%.6f,%d,\n", timeMs, event, packetId, sourceID, queueLen, avg, queuingDelayMs);
+    public void logDeparture(double timeMs, int packetId, int sourceID, int queueLen, double avg, double queuingDelayMs, String event){
+        outWriter.printf(Locale.ROOT, "%.5f,%s,%d,%d,%d,%.6f,%.6f,\n", timeMs, event, packetId, sourceID, queueLen, avg, queuingDelayMs);
     }
-    public void logPacketSent(int timeMs, int packetId, int sourceID, String event){
-        outWriter.printf(Locale.ROOT, "%d,%s,%d,%d,,,,\n", timeMs, event, packetId, sourceID);
+    public void logPacketSent(double timeMs, int packetId, int sourceID, String event){
+        outWriter.printf(Locale.ROOT, "%.5f,%s,%d,%d,,,,\n", timeMs, event, packetId, sourceID);
     }
 
-    public static void replay(Path filePath, int simDuration) {
+    public static void replay(Path filePath, double simDuration) {
         try (BufferedReader br = new BufferedReader(new FileReader(filePath.toFile()))) {
             br.readLine(); //SKip Header
             String line;
             while ((line = br.readLine()) != null) {
                 String[] values = line.split(",");
-                int timeMs = Integer.parseInt(values[0]);
-
+                double timeMs = Double.parseDouble(values[0]);
+                System.out.println(line);
+                Thread.sleep(5);                      // small delay so it's readable
                 if (timeMs > simDuration) break;
             }
         } catch (IOException e) {
             e.printStackTrace();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
