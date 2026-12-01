@@ -574,4 +574,7 @@ public class TrafficSource implements NetworkingDevice {
     public long getFastRetransmits(){
         return fastRetransmits;
     }
+    public int getSourceID(){
+        return sourceID;
+    }
 }
