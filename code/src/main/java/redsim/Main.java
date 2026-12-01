@@ -73,17 +73,18 @@ public class Main {
             //6. Sources
             TrafficSource[] sources = new TrafficSource[cfg.sourceCount];
             for (int i = 0; i < cfg.sourceCount; i++) {
-                TrafficSource s = new TrafficSource(sim, gateway, cfg.sourceChannelDataRateInbps[i],
-                    cfg.sourcePacketTravelTimeToGateway[i]);
+                TrafficSource source = new TrafficSource(sim, gateway, cfg.sourceChannelDataRateInbps[i],
+                    cfg.sourcePacketTravelTimeToGateway[i], i);
 
-                s.setSeed(sourceSeeds[i]);
-                s.setDestiniation(sink);
+                source.setTrace(trace);
+                source.setSeed(sourceSeeds[i]);
+                source.setDestiniation(sink);
                 if (cfg.sourceModel[i].equalsIgnoreCase("PARETO"))
-                    s.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
+                    source.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
                 else
-                    s.poissonTraffic(cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
-                s.startTraffic(0);
-                sources[i] = s;
+                    source.poissonTraffic(cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
+                source.startTraffic(0);
+                sources[i] = source;
             }
 
             //7. Run
