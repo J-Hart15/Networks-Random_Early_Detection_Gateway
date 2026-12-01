@@ -64,7 +64,7 @@ public class Main {
                                             cfg.typicalTransmissionTime, redRandom);
                                             
             //TODO: add trace, stats at Gateway
-            Gateway gateway = new Gateway(sim, queue);
+            Gateway gateway = new Gateway(sim, null, queue, cfg.sinkGatewayDataRateInbps, cfg.sinkGatewayPropDelay);
             Sink sink = new Sink(sim, gateway, cfg.sinkGatewayPropDelay);
             
             //TODO: Need to make sure gateway know where to send
