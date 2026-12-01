@@ -55,6 +55,8 @@ public class ConfigFile {
     public final double[] sourceParetoAlpha;             // paretoTraffic only; 0 for Poisson
     public final int packetSizeBytes;                    // both traffic setters (also feeds typicalTransmissionTime)
     
+    // for main
+    public final int sinkGatewayDataRateInbps;
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
@@ -73,6 +75,7 @@ public class ConfigFile {
         int qBufferSize = 32;
         int sinkGatewayPropDelay = 30;
         int packetSizeBytes = 8;
+        int sinkGatewayDataRateInbps = 1;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -165,6 +168,7 @@ public class ConfigFile {
         this.qBufferSize = qBufferSize;
         this.sinkGatewayPropDelay = sinkGatewayPropDelay;
         this.packetSizeBytes = packetSizeBytes;
+        this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
         // Make the arrays
         this.sourceChannelDataRateInbps = new int[this.sourceCount];
