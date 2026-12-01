@@ -20,6 +20,8 @@ public class ConfigFile {
 
     // CsvTraceWriter / FlowStats (paths built in Main)
     public final String outputDir;           // trace.csv and summary.csv go here
+    public final String traceFile;
+    public final String statsFile;
 
     // if demo console output
     public final boolean demoRun;            // true = print queue status while running
