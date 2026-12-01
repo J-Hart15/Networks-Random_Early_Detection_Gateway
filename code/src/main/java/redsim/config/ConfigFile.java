@@ -170,11 +170,37 @@ public class ConfigFile {
         this.packetSizeBytes = packetSizeBytes;
         this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
+        // TODO: init arrays
         // Make the arrays
-        this.sourceChannelDataRateInbps = new int[this.sourceCount];
-        this.sourcePacketTravelTimeToGateway = new int[this.sourceCount];
-        this.sourceModel = new String[this.sourceCount];
-        this.sourcePacketsPerSecond = new double[this.sourceCount];
-        this.sourceParetoAlpha = new double[this.sourceCount];
+        int[] sourceChannelDataRateInbps = new int[this.sourceCount];
+        for (int element : sourceChannelDataRateInbps) {
+            element = 100000000;
+        }
+
+        int[] sourcePacketTravelTimeToGateway = new int[this.sourceCount];
+        for (int element : sourcePacketTravelTimeToGateway) {
+            element = (this.random.nextInt() % 4) +1;
+        }
+
+        String[] sourceModel = new String[this.sourceCount];
+        for (int i = 0; i < this.sourceCount; i++) {
+            sourceModel[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
+        }
+
+        double[] sourcePacketsPerSecond = new double[this.sourceCount];
+        for (double element : sourcePacketsPerSecond) {
+            element = 2000.0;
+        }
+
+        double[] sourceParetoAlpha = new double[this.sourceCount];
+        for (int i = 0; i < this.sourceCount; i++) {
+            sourceParetoAlpha[i] = (sourceModel[i].equals("PARETO")) ? 1.5 : 0;
+        }
+
+        this.sourceChannelDataRateInbps = sourceChannelDataRateInbps;
+        this.sourcePacketTravelTimeToGateway = sourcePacketTravelTimeToGateway;
+        this.sourceModel = sourceModel;
+        this.sourcePacketsPerSecond = sourcePacketsPerSecond;
+        this.sourceParetoAlpha = sourceParetoAlpha;
     }
 }
