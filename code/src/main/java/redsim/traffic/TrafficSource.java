@@ -520,6 +520,10 @@ public class TrafficSource implements NetworkingDevice {
 
     // GETTERS
 
+    public int getPacketTravelTimeToGateway() {
+        return packetTravelTimeToGateway;
+    }
+
     public double getCongestionWindow(){
         return congestionWindow;
     }

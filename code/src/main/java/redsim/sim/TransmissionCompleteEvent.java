@@ -17,7 +17,9 @@ public class TransmissionCompleteEvent extends Event{
     }
 
     public void OnActivated() {
+        //This packet is finished downloading to the link. Schedule when it arrives at the destination
         simulator.ScheduleEvent(this.packetArrivedEvent);
+        //The sender is done sending and so its link is no longer busy and may want to send a packet now
         sender.OnTransmissionComplete(this.packetArrivedEvent.getPacket().getID());
     }
 }
