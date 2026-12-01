@@ -1,8 +1,6 @@
 package redsim.sim;
 
 import redsim.NetworkingDevice.NetworkingDevice;
-import redsim.packet.Packet;
-import redsim.traffic.TrafficSource;
 
 public class TransmissionCompleteEvent extends Event{
     private DiscreteEventSimulator simulator;
