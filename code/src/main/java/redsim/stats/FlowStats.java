@@ -2,26 +2,39 @@ package redsim.stats;
 
 import java.nio.file.Path;
 
-import redsim.config.*;
 import redsim.traffic.*;
 
 public class FlowStats {
-    public FlowStats(int flowCount){
+    private int sourceCount;
+
+    public FlowStats(int sourceCount){
+        this.sourceCount = sourceCount;
+    }
+    public void recordDrop(int sourceID, String reason){
 
     }
-    public void recordDrop(int flowId, String reason){
 
-    }
-
-    public void recordDeparture(int flowId, int queuingDelayMs){
+    public void recordDeparture(int sourceID, int queuingDelayMs){
 
     }
 
     static double jainIndex(double[] throughputs){
-        return 0.0;
+        int n = throughputs.length;
+        if (n == 0) {
+            return 0.0; // or handle as per your needs
+        }
+        double sum = 0.0;
+        double sumSquares = 0.0;
+
+        for (double x : throughputs) {
+            sum += x;
+            sumSquares += x * x;
+        }
+        return (sum * sum) / (n * sumSquares);
     }
 
     public void printSummary(TrafficSource[] sources, int durationMs){
+
         
     }
 
