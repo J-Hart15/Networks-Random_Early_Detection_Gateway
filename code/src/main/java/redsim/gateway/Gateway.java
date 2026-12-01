@@ -2,31 +2,134 @@ package redsim.gateway;
 
 import redsim.NetworkingDevice.*;
 import redsim.sim.DiscreteEventSimulator;
+import redsim.sim.PacketArrivedEvent;
+import redsim.sim.TransmissionCompleteEvent;
+import redsim.traffic.TrafficSource;
 import redsim.packet.*;
+import redsim.packet.Packet.PacketType;
 import redsim.queue.*;
+import redsim.traffic.*;
 
 public class Gateway implements NetworkingDevice {
     private DiscreteEventSimulator eventSimulator;
+    private Sink sink;
+    private Queue queue;
+    // The transmission link is busy sending a packet. Wait until this is done to send the next packet to SINK
+    private boolean busyLink = false;
 
-    public Gateway(DiscreteEventSimulator eventSimulator, Queue queue) {
+    // t_prop for source and sink
+    private int packetTravelTimeToSinkInMS; 
+    private int channelDataRateToSinkInbps;
+
+    public Gateway(DiscreteEventSimulator eventSimulator, Sink sink, Queue queue, int channelDataRateToSinkInbps, int packetTravelTimeToSinkInMS) {
         this.eventSimulator = eventSimulator;
+        this.sink = sink;
+        this.queue = queue;
+
+        this.channelDataRateToSinkInbps = channelDataRateToSinkInbps;
+        this.packetTravelTimeToSinkInMS = packetTravelTimeToSinkInMS;
     }
 
+    public void setSink(Sink sink) {
+        this.sink = sink;
+    }
 
+    /*
+        if ACK Packet:
+            // ignore this pop the packet we are ACKing from the queue //ACK just means send next packet basically
+            // Send the next packet in the queue
+            if we are not in process of transmitting:
+                sendPacket(popPacket)
+        else:
+            decision = onPacketArrival()
+
+            if decision was ADMIT
+                send ACK to sender of that Packet
+            else:
+                do nothing (don't send ACK)
+    */
     public void ReceivePacket(Packet packet) {
+        if (packet.getPacketType() == PacketType.ACK && !this.busyLink) {
+            Packet nextPacket = queue.popPacket(eventSimulator.now());
 
+            if (nextPacket != null) {
+                SendPacket(nextPacket);
+            }
+        }
+        else {
+            Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now());
+
+            if (decision == Queue.Decision.ADMIT) {
+                Packet ack = packet.generateACKForThisPacket(this, sink, eventSimulator.now());
+                SendPacket(ack);
+            }
+        }
     }
 
+    /*
+        if packet type not ACK -> set link busy
+
+        if packet is ACK:
+            do not set the link as busy
+            do not schedule transmission time but instead directly schedule reception of packet based on link time
+        else (packet is DATA):
+            create the packet 
+                Transmission time is 
+    */
     public void SendPacket(Packet packet) {
+        if (packet.getPacketType() == PacketType.ACK) {
+            int ackArrivalTime;
+            if (packet.getSender() instanceof TrafficSource) {
+                int ackTravelTime = ((TrafficSource) packet.getSender()).getPacketTravelTimeToGateway();
+                ackArrivalTime = eventSimulator.now() + ackTravelTime;
+            }
+            else { // This should never happen because the SINK should never send DATA
+                ackArrivalTime = eventSimulator.now() + packetTravelTimeToSinkInMS;
+            }
 
+            PacketArrivedEvent e = new PacketArrivedEvent(ackArrivalTime, packet, packet.getDestination());
+            eventSimulator.ScheduleEvent(e);
+        }
+        else { //PacketType.DATA so we just forward this to the Sink
+            busyLink = true;
+
+            // Calculate Event Times
+            // EX: 
+            // Start with packet_size = 1000 bytes and channelDataRate = 1000000 bps (1 Mbps)
+            // Packet size in bits = 1000 * 8 = 8000
+            // channelDatarate = 1000000 bps / 1000 =  1000 bpms
+            // Time to transmit = 8000 / 1000 = 8 ms
+            int packetSizeInBits = packet.getSize() * 8;
+            int timeToTransmit = (int) Math.ceil(packetSizeInBits * 1000 / (double) channelDataRateToSinkInbps);
+            int timeTransmissionEnds = eventSimulator.now() + timeToTransmit;
+            int timePacketArrives = timeTransmissionEnds + packetTravelTimeToSinkInMS;
+            // Create PacketArrivedEvent
+            PacketArrivedEvent arrival = new PacketArrivedEvent(timePacketArrives, packet, sink);
+            // Create and Schedule transmission complete event
+            TransmissionCompleteEvent sendComplete = new TransmissionCompleteEvent(timeTransmissionEnds, this, arrival, eventSimulator);
+
+            eventSimulator.ScheduleEvent(sendComplete);
+        }
     }
 
-    //This networking device finished sending a packet so we are ready to send another packet
+    /* 
+    This networking device finished sending a packet so we are ready to send another packet
+    Pop the next packet and begin sending it
+    set link not busy and send packet will set busy again
+    */
     public void OnTransmissionComplete(int packetId) {
+        busyLink = false;
 
+        Packet nextPacket = queue.popPacket(eventSimulator.now());
+
+        if (nextPacket != null) {
+            busyLink = true;
+            SendPacket(nextPacket);
+        }
     }
 
     /** 
+        This probably is never needed because SINK should never not send an ACK back
      * This networking device was waiting for an ACK but it never came
      * 
      * @param packetId The ID of the packet we are expecting an ACK for
@@ -34,5 +137,4 @@ public class Gateway implements NetworkingDevice {
     public void OnACKTimeout(int packetId) {
 
     }
-
 }

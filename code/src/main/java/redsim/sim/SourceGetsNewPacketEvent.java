@@ -1,6 +1,5 @@
 package redsim.sim;
 
-import redsim.NetworkingDevice.NetworkingDevice;
 import redsim.packet.Packet;
 import redsim.traffic.TrafficSource;
 

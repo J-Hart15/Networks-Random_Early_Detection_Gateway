@@ -3,8 +3,6 @@ import redsim.packet.*;
 import redsim.sim.DiscreteEventSimulator;
 import redsim.sim.PacketArrivedEvent;
 import redsim.NetworkingDevice.*;
-import redsim.gateway.*;
-
 
 public class Sink implements NetworkingDevice {
     private DiscreteEventSimulator simulator;

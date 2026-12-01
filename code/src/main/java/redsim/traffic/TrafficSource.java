@@ -54,12 +54,7 @@ public class TrafficSource implements NetworkingDevice {
 
     public enum TrafficModel {POISSON, PARETO, PARETO_ON_OFF, NONE}
 
-    // Each source gets a new but repeatable random sequence.
-    // If same seeds, then same simulation would run every time
-    private static long nextSeed = 1;
-
-    // For Poisson + Pareto
-    private Random random = new Random(nextSeed++);
+    private Random random;
 
     // Arrival
     private TrafficModel trafficModel = TrafficModel.POISSON;
@@ -172,9 +167,11 @@ public class TrafficSource implements NetworkingDevice {
  */
 
 
-
-
     public TrafficSource(DiscreteEventSimulator simualator, Gateway gateway, int channelDataRateInbps, int packetTravelTimeToGateway) {
+        
+        // Random Traffic: No two runs will be the same
+        this.random = new Random();
+        
         this.packetsToSend = new ArrayDeque<Packet>();
 
         this.simualator = simualator;
@@ -522,6 +519,10 @@ public class TrafficSource implements NetworkingDevice {
     }
 
     // GETTERS
+
+    public int getPacketTravelTimeToGateway() {
+        return packetTravelTimeToGateway;
+    }
 
     public double getCongestionWindow(){
         return congestionWindow;
