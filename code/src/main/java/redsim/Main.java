@@ -66,9 +66,9 @@ public class Main {
             //TODO: add trace, stats at Gateway
             Gateway gateway = new Gateway(sim, null, queue, cfg.sinkGatewayDataRateInbps, cfg.sinkGatewayPropDelay);
             Sink sink = new Sink(sim, gateway, cfg.sinkGatewayPropDelay);
-            
-            //TODO: Need to make sure gateway know where to send
-            //gateway.setSink(sink);
+
+            //We have to have Gateway have a null sink initially because Gateway needs to exist for Sink to be made too
+            gateway.setSink(sink);
 
             //6. Sources
             TrafficSource[] sources = new TrafficSource[cfg.sourceCount];

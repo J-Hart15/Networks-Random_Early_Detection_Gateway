@@ -30,6 +30,10 @@ public class Gateway implements NetworkingDevice {
         this.packetTravelTimeToSinkInMS = packetTravelTimeToSinkInMS;
     }
 
+    public void setSink(Sink sink) {
+        this.sink = sink;
+    }
+
     /*
         if ACK Packet:
             // ignore this pop the packet we are ACKing from the queue //ACK just means send next packet basically
