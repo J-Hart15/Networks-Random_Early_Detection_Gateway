@@ -82,12 +82,12 @@ public class SimTest {
     public void testScheduling1() {
         System.out.println("TestScheduling1");
         int randomSeed = 42;
-        double endTimeStamp = 500.0;
+        double endTimeStamp = 2000.0;
         int queueSize = 20; // Example size
 
         // All numbers gotten from paper figure 4 for simplicity
         int gatewaySinkDataRateInbps = 45000000; // 45 Mbps
-        int gatewaySinkPacketTravelTime = 4; // 4 ms
+        int gatewaySinkPacketTravelTime = 2; // 2 ms
 
         int sourceChannelDataRateInbps = 100000000; // 100 Mbps
         double sourcePacketTravelTimeToGateway = 4.0; // 4ms (use source 2 time)
