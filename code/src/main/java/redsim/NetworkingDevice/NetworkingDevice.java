@@ -15,6 +15,11 @@ import redsim.packet.Packet;
     See the README.md for this full project for a full flow
 */
 public interface NetworkingDevice {
+    /**
+     * 
+     * @return A human-readable name for this NetworkingDevie. Ex: source1, sink...
+     */
+    public String getName();
     public void ReceivePacket(Packet packet);
     public void SendPacket(Packet packet); 
     

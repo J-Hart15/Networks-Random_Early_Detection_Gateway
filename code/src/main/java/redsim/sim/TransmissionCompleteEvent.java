@@ -22,4 +22,9 @@ public class TransmissionCompleteEvent extends Event{
         //The sender is done sending and so its link is no longer busy and may want to send a packet now
         sender.OnTransmissionComplete(this.packetArrivedEvent.getPacket().getID());
     }
+
+    @Override 
+    public String toString() {
+        return "TransmissionCompleteEvent, sender=" + sender.getName() +  ", destination=" + packetArrivedEvent.getRecipientOfPacket().getName() + ", " + super.toString();
+    }
 }

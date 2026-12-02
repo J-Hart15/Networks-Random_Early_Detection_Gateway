@@ -1,13 +1,18 @@
 package redsim.sim;
 
+import redsim.gateway.Gateway;
+import redsim.traffic.*;
 import redsim.packet.*;
+import redsim.packet.Packet.PacketType;
+import redsim.queue.DropTailAlgorithm;
+import redsim.traffic.TrafficSource;
+import redsim.sim.*;
 
 import java.util.PriorityQueue;
+import java.util.ArrayList;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.ArrayList;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -70,5 +75,50 @@ public class SimTest {
             () -> assertEquals(10, results[1]),
             () -> assertEquals(13, results[2])
         );
+    }
+
+    @Test 
+    @DisplayName("Event Scheduler Test 1")
+    public void testScheduling1() {
+        System.out.println("TestScheduling1");
+        int randomSeed = 42;
+        double endTimeStamp = 500.0;
+        int queueSize = 20; // Example size
+
+        // All numbers gotten from paper figure 4 for simplicity
+        int gatewaySinkDataRateInbps = 45000000; // 45 Mbps
+        int gatewaySinkPacketTravelTime = 4; // 4 ms
+
+        int sourceChannelDataRateInbps = 100000000; // 100 Mbps
+        double sourcePacketTravelTimeToGateway = 4.0; // 4ms (use source 2 time)
+
+        Random master = new Random(randomSeed);
+        DropTailAlgorithm queue = new DropTailAlgorithm(queueSize);
+        DiscreteEventSimulator sim = new DiscreteEventSimulator(endTimeStamp, new PriorityQueue<Event>());
+
+        Gateway gateway = new Gateway(sim, null, queue, gatewaySinkDataRateInbps, gatewaySinkPacketTravelTime);
+        Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);
+        gateway.setSink(sink);
+
+        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway);
+        source1.setSeed(master.nextLong());
+        source1.setDestiniation(sink);
+
+        sim.GetQueue().add(new SourceGetsNewPacketEvent(0.0, new Packet(source1, sink, 1000, 0.0, PacketType.DATA, 0), source1));
+
+        sim.StartSimulation();
+
+        System.out.println("Past Queue");
+        for (Event e : sim.getPastEvents()) {
+            System.out.println(e.toString());
+        }
+
+        System.out.println("Current Queue");
+        for (Event e : sim.GetQueue()) {
+            System.out.println(e.toString());
+        }
+
+        // Dummy
+        assertEquals(true, true);
     }
 }

@@ -21,4 +21,17 @@ public class PacketArrivedEvent extends Event{
     public Packet getPacket() {
         return this.packet;
     }
+    
+    /**
+     * 
+     * @return The next recipient of the packet. MAY NOT be the final destination.
+     */
+    public NetworkingDevice getRecipientOfPacket() {
+        return recipientOfPacket;
+    }
+
+    @Override 
+    public String toString() {
+        return "PacketArrivedEvent, type=" + packet.getPacketType().name() + ", recipient=" + recipientOfPacket.getName() + ", " + super.toString();
+    }
 }
