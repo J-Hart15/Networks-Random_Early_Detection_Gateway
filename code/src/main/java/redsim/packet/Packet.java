@@ -20,14 +20,14 @@ public class Packet {
     private NetworkingDevice sender;      // Sender of this packet. Should be updated every time the packet is passed along
     private NetworkingDevice destination; // We could do this as "Gateway or Sink or Sender1"
     private int size;           // Size in Bytes 
-    private int timestamp;      // Time packet sent, in milliseconds since simulation began (for logging)
+    private Double timestamp;      // Time packet sent, in milliseconds since simulation began (for logging)
     private PacketType type;    // DATA if this is sent from a sender or ACK if acknowledging arrival of another packet
     // If this is ACK packet this is the ID of the packet this acknowledges
     // else dummy field not needed
     // Doing it this way avoids complication of subclassing
     private int ackOtherPacketID;        
     
-    public Packet(NetworkingDevice sender, NetworkingDevice destination, int size, int timestamp, PacketType type, int ackOtherPacketID) {
+    public Packet(NetworkingDevice sender, NetworkingDevice destination, int size, Double timestamp, PacketType type, int ackOtherPacketID) {
 
         if (type == PacketType.ACK && ackOtherPacketID < 0) { 
             throw new IllegalArgumentException("Acknowledgement packets must reference another packet's ID");
@@ -56,7 +56,7 @@ public class Packet {
      * @param destination   who is receiving the ACK
      * @param timestamp     when the packet was sent (for logging)
      */
-    public Packet generateACKForThisPacket(NetworkingDevice sender, NetworkingDevice destination, int timestamp) {
+    public Packet generateACKForThisPacket(NetworkingDevice sender, NetworkingDevice destination, Double timestamp) {
         return new Packet(sender, destination, 0, timestamp, PacketType.ACK, this.id);
     }
 
@@ -76,7 +76,7 @@ public class Packet {
         return size;
     }
 
-    public int getCreationTimestamp() {
+    public Double getCreationTimestamp() {
         return timestamp;
     }
 
