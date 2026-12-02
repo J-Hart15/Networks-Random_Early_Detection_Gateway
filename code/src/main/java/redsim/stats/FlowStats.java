@@ -66,20 +66,8 @@ public class FlowStats {
         return (sum * sum) / (n * sumSquares);
     }
 
-    public void printSummary(TrafficSource[] sources){
-        try (BufferedReader br = new BufferedReader(new FileReader(flowStatsPath.toFile()))) {
-            br.readLine(); //SKip Header
-            String line;
-            while ((line = br.readLine()) != null) {
-                System.out.println(line);
-                Thread.sleep(5);                      // small delay so it's readable;
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        
+    public void printSummary(TrafficSource[] sources, double simDurationMs){
+        for (String row : summaryRows(sources, simDurationMs)) System.out.println(row);
     }
 
     public void writeSummary(Path file, TrafficSource[] sources, double simDuration){
@@ -90,10 +78,37 @@ public class FlowStats {
         double[] throughputs = new double[sources.length];
         List<String> rows = new ArrayList<>();
 
+        //Total between all sourcs
+        int sent = 0, delivered = 0, retrans = 0, timeouts = 0, rand = 0, forced = 0, overflow = 0, deps = 0;
+        double delaySum = 0.0;
+
         for (TrafficSource source : sources){
             throughputs[source.getSourceID()] = source.getPacketsDelivered() / simDuration;
         }
 
+        double fairnessIndex = jainIndex(throughputs);
+        for (TrafficSource source : sources){
+            int id = source.getSourceID();
+            rows.add(String.format(Locale.ROOT, "%d,%d,%d,%d,%d,%d,%d,%d,%.5f,%.5f,", id, source.getPacketsSent(), source.getPacketsDelivered(), source.getRetransmissions(), source.getTimeouts(), randDrops[id], forcedDrops[id], overflowDrops[id], meanQueueDelay(queueDelaySumMs[id], departures[id]), throughputs[id]));
+
+            sent += source.getPacketsSent();
+            delivered += source.getPacketsDelivered();
+            retrans += source.getRetransmissions();
+            timeouts += source.getTimeouts();
+            rand += randDrops[id];
+            forced += forcedDrops[id];
+            overflow += overflowDrops[id];
+            deps += departures[id];
+            delaySum += queueDelaySumMs[id];
+        }
+        rows.add(String.format(Locale.ROOT, "ALL,%d,%d,%d,%d,%d,%d,%d,%.5f,%.5f,%.5f",
+                sent, delivered, retrans, timeouts, rand, forced, overflow, meanQueueDelay(delaySum, deps),
+                delivered / simDuration, jainIndex(throughputs)));
         return rows;
+    }
+
+    private double meanQueueDelay(double sumDelay, int departures){
+        double mean = sumDelay / (double) departures;
+        return mean;
     }
 }
