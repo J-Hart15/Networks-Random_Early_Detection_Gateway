@@ -32,6 +32,9 @@ import java.util.ArrayDeque;
  * TODO: Still need to implement the TCP algorithm including the sliding window, slow-start, as well as Poisson&Pareto distributions
  */
 public class TrafficSource implements NetworkingDevice {
+    // Human readable name for printing things
+    private String name;
+    
     private ArrayDeque<Packet> packetsToSend; 
     private DiscreteEventSimulator simulator;
     private Gateway gateway;
@@ -43,7 +46,7 @@ public class TrafficSource implements NetworkingDevice {
     // Time for a sent packet to arrive at the Gateway, in milliseconds ms
     // In figure 4, this is 1ms for sink 1, 4ms for sink 2...
     // Used when calculating schedule time for PacketRecievedEvent
-    private int packetTravelTimeToGateway;
+    private double packetTravelTimeToGateway;
 
     //Stat Tracer for logging packet sends
     private CsvTraceWriter trace;
@@ -61,12 +64,7 @@ public class TrafficSource implements NetworkingDevice {
 
     public enum TrafficModel {POISSON, PARETO, PARETO_ON_OFF, NONE}
 
-    // Each source gets a new but repeatable random sequence.
-    // If same seeds, then same simulation would run every time
-    private static long nextSeed = 1;
-
-    // For Poisson + Pareto
-    private Random random = new Random(nextSeed++);
+    private Random random;
 
     // Arrival
     private TrafficModel trafficModel = TrafficModel.POISSON;
@@ -125,7 +123,7 @@ public class TrafficSource implements NetworkingDevice {
     private final Set<Integer> ackedAboveBase = new HashSet<>();
 
     // Time in milliseconds from when the seqeuence number was last sent
-    private final Map<Integer, Integer> sendTime = new HashMap<>();
+    private final Map<Integer, Double> sendTime = new HashMap<>();
 
     // Already have been resent once
     private final Set<Integer> retransmitted = new HashSet<>();
@@ -152,17 +150,17 @@ public class TrafficSource implements NetworkingDevice {
     private double roundTripTimeVary = 0;
 
     // Length of waiting for ACK before resending
-    private int retransmissionTimeout = 1000;
+    private double retransmissionTimeout = 1000.0;
 
     // 200ms timeout allowed
-    private static final int MIN_RetransmissionTimeout = 200;
+    private static final double MIN_RetransmissionTimeout = 200;
 
     // 60s timeout allowed
-    private static final int MAX_RetransmissionTimeout = 60_000;
+    private static final double MAX_RetransmissionTimeout = 60_000;
 
     private int timerSeq = -1;
 
-    private int timerDeadline = -1;
+    private double timerDeadline = -1;
 
     private boolean busyLink = false;
     
@@ -174,25 +172,18 @@ public class TrafficSource implements NetworkingDevice {
 
     private long packetsGenerated = 0, packetsSent = 0, retransmissions = 0, timeouts = 0, fastRetransmits = 0;
 
-/**
- * Big ending chunk of new added code
- */
-
-
-
-
-    public TrafficSource(DiscreteEventSimulator simulator, Gateway gateway, int channelDataRateInbps, int packetTravelTimeToGateway, int sourceID) {
+    public TrafficSource(String name, DiscreteEventSimulator simulator, Gateway gateway, int channelDataRateInbps, int packetTravelTimeToGateway, int sourceID) {
+        this.name = name;
+        // Random Traffic: No two runs will be the same
+        this.random = new Random();
+        
         this.packetsToSend = new ArrayDeque<Packet>();
 
         this.simulator = simulator;
         this.gateway = gateway;
         this.channelDataRate = channelDataRateInbps;
         this.packetTravelTimeToGateway = packetTravelTimeToGateway;
-        
-    
-
         this.destination = gateway;
-
         this.sourceID = sourceID;
 
     }
@@ -250,7 +241,7 @@ public class TrafficSource implements NetworkingDevice {
 
     // Start of first genereated packet
     // Called once after configuration and before starting simulation
-    public void startTraffic(int startTimeMilliseconds){
+    public void startTraffic(double startTimeMilliseconds){
         if (trafficStarted || trafficModel == TrafficModel.NONE)
             return;
         trafficStarted = true;
@@ -396,7 +387,7 @@ public class TrafficSource implements NetworkingDevice {
     private void startTransmission(Packet packet, double startTime){
         busyLink = true;
         linkFree = startTime + packet.getSize() * 8.0 * 1000.0 / channelDataRate;
-        int doneAt = Math.max((int) Math.ceil(linkFree), simulator.now());
+        Double doneAt = Math.max(linkFree, simulator.now());
 
         PacketArrivedEvent arrival = new PacketArrivedEvent(doneAt + packetTravelTimeToGateway, packet, gateway);
         simulator.ScheduleEvent((new TransmissionCompleteEvent(doneAt, this, arrival, simulator)));
@@ -405,7 +396,7 @@ public class TrafficSource implements NetworkingDevice {
 
     // Creating next generated packet and schedules a new packet event at nextArrival
     private void scheduleNextGeneratedPacket(){
-        int t = Math.max((int) Math.floor(nextArrival), simulator.now());
+        double t = Math.max(nextArrival, simulator.now());
 
         pendingGenerated = new Packet(this, destination, packetSizeBytes, t, PacketType.DATA, -1);
 
@@ -510,7 +501,7 @@ public class TrafficSource implements NetworkingDevice {
 
     // Updating round-trip time with new measurement,
     // then recalculating the timeout
-    private void updateRto(int sampleMilliseconds){
+    private void updateRto(double sampleMilliseconds){
         if (smoothRoundTripTime < 0){
             smoothRoundTripTime = sampleMilliseconds;
             roundTripTimeVary = sampleMilliseconds / 2.0;
@@ -518,7 +509,7 @@ public class TrafficSource implements NetworkingDevice {
             roundTripTimeVary = 0.75 * roundTripTimeVary + 0.25 * Math.abs(smoothRoundTripTime - sampleMilliseconds);
             smoothRoundTripTime = 0.875 * smoothRoundTripTime + 0.125 * sampleMilliseconds;
         }
-        retransmissionTimeout = (int) Math.max(MIN_RetransmissionTimeout, Math.min(Math.ceil(smoothRoundTripTime + 4 * roundTripTimeVary), MAX_RetransmissionTimeout));
+        retransmissionTimeout = Math.max(MIN_RetransmissionTimeout, Math.min(smoothRoundTripTime + 4 * roundTripTimeVary, MAX_RetransmissionTimeout));
     }
 
     
@@ -539,6 +530,10 @@ public class TrafficSource implements NetworkingDevice {
 
     // GETTERS
 
+    public double getPacketTravelTimeToGateway() {
+        return packetTravelTimeToGateway;
+    }
+
     public double getCongestionWindow(){
         return congestionWindow;
     }
@@ -547,7 +542,7 @@ public class TrafficSource implements NetworkingDevice {
         return slowStartThreshold;
     }
 
-    public int getRetransmissionTimeout(){
+    public double getRetransmissionTimeout(){
         return retransmissionTimeout;
     }
 
@@ -576,5 +571,13 @@ public class TrafficSource implements NetworkingDevice {
     }
     public int getSourceID(){
         return sourceID;
+    }
+}
+
+    public String getName() {
+        return name;
+    }
+    public void setName(String newName) {
+        name = newName;
     }
 }

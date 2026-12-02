@@ -27,6 +27,13 @@ public abstract class Queue {
         this.qBack = 0;
     }
 
+    /**
+     * 
+     * @param p Packet
+     * @param time current simulated time, in seconds
+     * @return Packet Decision Decision
+     * @see redsim.queue.Queue.Decision
+     */
     public abstract Decision onPacketArrival(Packet p, double time);
     
     public int queueSize(){
@@ -38,7 +45,11 @@ public abstract class Queue {
         return (i + 1) % queue.length;
     }
 
-    // pop a packet from the queue
+    /**
+     * pop a packet from the queue
+     * @param time Time of popping this packet
+     * @return The Packet we just popped or Null if queue is empty
+     */
     public Packet popPacket(double time) {
         if (qFront == qBack) return null;
         Packet p = queue[qFront];
@@ -52,7 +63,11 @@ public abstract class Queue {
     protected void onQueueEmpty(double time) {
     }
 
-    // push packet to queue
+    /**
+     * push packet to queue
+     * @param p Packet
+     * @return True if packet added to queue and False if not because Queue is full
+     */
     protected boolean pushPacket(Packet p) {
         if (this.qFront == increment(this.qBack)) {
             // the queue is full --> fail to add

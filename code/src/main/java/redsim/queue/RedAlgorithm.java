@@ -97,6 +97,21 @@ public final class RedAlgorithm extends Queue{
         this.random = Objects.requireNonNull(random, "random");
     }
 
+   /*
+    *   Get decision 
+    *   If the pre-queue push decision is not to admit:
+    *       return the decision (RAND_DROP or FORCED_DROP)
+    *   
+    *   if we successfully push the packet:
+    *       return ADMIT
+    *   else
+    *       return BUFFER_FULL
+    * 
+    */
+   /**   (non-Javadoc)
+    * 
+    * @see redsim.queue.Queue#onPacketArrival(redsim.packet.Packet, double)
+    */
     @Override
     public Decision onPacketArrival(Packet p, double time) {
         Decision d = decide(queueSize(), time);

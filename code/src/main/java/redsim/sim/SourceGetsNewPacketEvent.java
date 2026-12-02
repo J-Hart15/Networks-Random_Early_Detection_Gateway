@@ -1,6 +1,5 @@
 package redsim.sim;
 
-import redsim.NetworkingDevice.NetworkingDevice;
 import redsim.packet.Packet;
 import redsim.traffic.TrafficSource;
 
@@ -10,7 +9,7 @@ public class SourceGetsNewPacketEvent extends Event {
     private TrafficSource source;
 
     // Recipeint != final destination. i.e. source -> gateway -> sink but gateway is a recipient at some point
-    public SourceGetsNewPacketEvent(int activationTime, Packet packet, TrafficSource source) {
+    public SourceGetsNewPacketEvent(double activationTime, Packet packet, TrafficSource source) {
         super(activationTime);
 
         this.packet = packet;
@@ -20,4 +19,10 @@ public class SourceGetsNewPacketEvent extends Event {
     public void OnActivated() {
         source.GetNewPacketToSend(this.packet);
     }
+
+    @Override 
+    public String toString() {
+        return "SourceGetsNewPacketEvent, source=" + source.getName() + ", " + super.toString();
+    }
+
 }

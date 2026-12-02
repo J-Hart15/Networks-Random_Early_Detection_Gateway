@@ -7,7 +7,7 @@ public class PacketArrivedEvent extends Event{
     private NetworkingDevice recipientOfPacket;
 
     // Recipeint != final destination. i.e. source -> gateway -> sink but gateway is a recipient at some point
-    public PacketArrivedEvent(int activationTime, Packet packet, NetworkingDevice recipientOfPacket) {
+    public PacketArrivedEvent(double activationTime, Packet packet, NetworkingDevice recipientOfPacket) {
         super(activationTime);
 
         this.packet = packet;
@@ -20,5 +20,18 @@ public class PacketArrivedEvent extends Event{
 
     public Packet getPacket() {
         return this.packet;
+    }
+    
+    /**
+     * 
+     * @return The next recipient of the packet. MAY NOT be the final destination.
+     */
+    public NetworkingDevice getRecipientOfPacket() {
+        return recipientOfPacket;
+    }
+
+    @Override 
+    public String toString() {
+        return "PacketArrivedEvent, type=" + packet.getPacketType().name() + ", recipient=" + recipientOfPacket.getName() + ", " + super.toString();
     }
 }

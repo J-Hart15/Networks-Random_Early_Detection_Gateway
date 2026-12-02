@@ -1,15 +1,13 @@
 package redsim.sim;
 
 import redsim.NetworkingDevice.NetworkingDevice;
-import redsim.packet.Packet;
-import redsim.traffic.TrafficSource;
 
 // Source waits for ACK from Gateway and Gateway waits for ACK from Sink
 public class AckTimeoutEvent extends Event {
     private int packetId;
     private NetworkingDevice device;
 
-    public AckTimeoutEvent(int activationTime, NetworkingDevice device) {
+    public AckTimeoutEvent(double activationTime, NetworkingDevice device) {
         super(activationTime);
 
         this.device = device;
@@ -17,5 +15,10 @@ public class AckTimeoutEvent extends Event {
 
     public void OnActivated() {
         device.OnACKTimeout(packetId);
+    }
+
+    @Override 
+    public String toString() {
+        return "ACKTimeoutEvent, packetId=" + packetId +  ", device=" + device.getName() + ", " + super.toString();
     }
 }
