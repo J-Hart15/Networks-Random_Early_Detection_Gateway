@@ -8,7 +8,7 @@ public class TransmissionCompleteEvent extends Event{
     private NetworkingDevice sender;
 
     // the PacketArrivedEvent is scheduled once the transmission complete event activates
-    public TransmissionCompleteEvent(Double activationTime, NetworkingDevice sender, PacketArrivedEvent packetArrivedEvent, DiscreteEventSimulator simulator) {
+    public TransmissionCompleteEvent(double activationTime, NetworkingDevice sender, PacketArrivedEvent packetArrivedEvent, DiscreteEventSimulator simulator) {
         super(activationTime);
 
         this.packetArrivedEvent = packetArrivedEvent;

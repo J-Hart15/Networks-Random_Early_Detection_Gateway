@@ -18,10 +18,10 @@ The discrete event engine:
 public class DiscreteEventSimulator {
 
     // Milliseconds since simulation time began
-    private Double currentMillisecond = 0.0;
+    private double currentMillisecond = 0.0;
 
     // The millisecond which is the last millisecond of the simulation. I.e. if this is 1589018941 then we simulate that ms and then quit
-    private Double endTimestamp;
+    private double endTimestamp;
 
     // This should naturally order the events by activationTime but needs to be tested
     private PriorityQueue<Event> eventQueue;
@@ -33,7 +33,7 @@ public class DiscreteEventSimulator {
      * @param startingEvents    Initial PriorityQueue of events that begins the event execution.
      *                          Should include an event for all sources sending their initial packet
      */
-    public DiscreteEventSimulator(Double endTimestamp, PriorityQueue<Event> startingEvents) {
+    public DiscreteEventSimulator(double endTimestamp, PriorityQueue<Event> startingEvents) {
         this.endTimestamp = endTimestamp;
         this.eventQueue = startingEvents;
 
@@ -41,7 +41,7 @@ public class DiscreteEventSimulator {
     }
 
     // Get current simulation time millisecond
-    public Double now() {
+    public double now() {
         return currentMillisecond;
     }
 

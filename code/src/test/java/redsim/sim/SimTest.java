@@ -59,7 +59,7 @@ public class SimTest {
         
         System.out.println("Queue size: " + simulator.GetQueue().size());
 
-        int[] results = new int[3];
+        double[] results = new double[3];
 
         for (int i = 0; i < 3; i++) {
             results[i] = simulator.GetQueue().poll().GetActivationTime();

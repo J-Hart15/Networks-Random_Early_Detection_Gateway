@@ -7,12 +7,12 @@ import redsim.NetworkingDevice.*;
 public class Sink implements NetworkingDevice {
     private DiscreteEventSimulator simulator;
     private NetworkingDevice gateway;
-    private int packetTravelTimeToGateway;
+    private double packetTravelTimeToGateway;
 
     // Packet travel time is t_prop/time it takes for packet to travel from the Sink to the Gateway, for use in scheduling when ACK packets arrive at the gateway
     // In figure 4 of the research paper this is 2ms
     // We do not need the bandwidth from sink to gateway because Sink only sends ACK and those just take t_prop
-    public Sink(DiscreteEventSimulator simulator, NetworkingDevice gateway, int packetTravelTimeToGateway) {
+    public Sink(DiscreteEventSimulator simulator, NetworkingDevice gateway, double packetTravelTimeToGateway) {
         this.simulator = simulator;
         this.gateway = gateway;
 
@@ -25,7 +25,7 @@ public class Sink implements NetworkingDevice {
     }
 
     public void SendPacket(Packet packet) {
-        int ackArrivalTime = simulator.now() + packetTravelTimeToGateway;
+        double ackArrivalTime = simulator.now() + packetTravelTimeToGateway;
 
         PacketArrivedEvent e = new PacketArrivedEvent(ackArrivalTime, packet, gateway);
         simulator.ScheduleEvent(e);

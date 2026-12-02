@@ -9,7 +9,7 @@ public class SourceGetsNewPacketEvent extends Event {
     private TrafficSource source;
 
     // Recipeint != final destination. i.e. source -> gateway -> sink but gateway is a recipient at some point
-    public SourceGetsNewPacketEvent(Double activationTime, Packet packet, TrafficSource source) {
+    public SourceGetsNewPacketEvent(double activationTime, Packet packet, TrafficSource source) {
         super(activationTime);
 
         this.packet = packet;

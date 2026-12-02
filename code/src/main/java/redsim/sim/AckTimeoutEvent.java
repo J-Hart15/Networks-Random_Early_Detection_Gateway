@@ -7,7 +7,7 @@ public class AckTimeoutEvent extends Event {
     private int packetId;
     private NetworkingDevice device;
 
-    public AckTimeoutEvent(Double activationTime, NetworkingDevice device) {
+    public AckTimeoutEvent(double activationTime, NetworkingDevice device) {
         super(activationTime);
 
         this.device = device;

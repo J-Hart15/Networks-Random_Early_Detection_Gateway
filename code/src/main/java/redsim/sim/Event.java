@@ -20,31 +20,23 @@ package redsim.sim;
 */
 
 public abstract class Event implements Comparable<Event> {
-    private Double activationTime;
+    private double activationTime;
 
-    Event(Double activationTime) {
+    Event(double activationTime) {
         this.activationTime = activationTime;
     }
 
     public abstract void OnActivated();
 
-    public Double GetActivationTime() {
+    public double GetActivationTime() {
         return activationTime;
     }
 
     // This should be correct, as compareTo should return negative if this is less than other
     public int compareTo(Event o) {
-        
-        Double diff = this.activationTime - o.GetActivationTime();
+        Double thisActivationTime = Double.valueOf(this.activationTime);
+        Double otherActivationTime = Double.valueOf(o.GetActivationTime());
 
-        if (diff == 0.0) {
-            return 0;
-        }
-        else if (diff > 0) {
-            return 1;
-        }
-        else {
-            return 0;
-        }
+        return thisActivationTime.compareTo(otherActivationTime);
     }
 }
