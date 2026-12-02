@@ -39,4 +39,10 @@ public abstract class Event implements Comparable<Event> {
 
         return thisActivationTime.compareTo(otherActivationTime);
     }
+
+    @Override 
+    public String toString() {
+        return "activation time=" + activationTime;
+    }
+    
 }

@@ -19,4 +19,10 @@ public class SourceGetsNewPacketEvent extends Event {
     public void OnActivated() {
         source.GetNewPacketToSend(this.packet);
     }
+
+    @Override 
+    public String toString() {
+        return "SourceGetsNewPacketEvent, " + super.toString();
+    }
+
 }

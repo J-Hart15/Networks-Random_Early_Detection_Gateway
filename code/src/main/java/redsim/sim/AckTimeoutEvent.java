@@ -16,4 +16,9 @@ public class AckTimeoutEvent extends Event {
     public void OnActivated() {
         device.OnACKTimeout(packetId);
     }
+
+    @Override 
+    public String toString() {
+        return "ACK Timeout Event, packetId=" + packetId + ", " + super.toString();
+    }
 }

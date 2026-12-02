@@ -21,4 +21,9 @@ public class PacketArrivedEvent extends Event{
     public Packet getPacket() {
         return this.packet;
     }
+
+    @Override 
+    public String toString() {
+        return "PacketArrivedEvent, " + super.toString();
+    }
 }
