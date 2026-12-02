@@ -39,10 +39,12 @@ public class ConfigFile {
     public final double maxP;
     public final RandomGenerator random;
     public final double typicalTransmissionTime;  // seconds, derived: packetSizeBytes * 8 / linkBps
+    public final int linkBps; // approximation for the rate across transmission medium
 
     // Sink
     public final int sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
 
+    // TODO: init values for arrays
     // TrafficSource (index i = flow id)
     public final int[] sourceChannelDataRateInbps;       // constructor
     public final int[] sourcePacketTravelTimeToGateway;  // constructor, ms
@@ -53,6 +55,8 @@ public class ConfigFile {
     public final double[] sourceParetoAlpha;             // paretoTraffic only; 0 for Poisson
     public final int packetSizeBytes;                    // both traffic setters (also feeds typicalTransmissionTime)
     
+    // for main
+    public final int sinkGatewayDataRateInbps;
 
     public ConfigFile(String configPath, String[] args) {
         // local variables to allow mutability while parsing args to overwrite the default config
@@ -61,6 +65,7 @@ public class ConfigFile {
         double maxTh = 0.0;
         double maxP = 0.0;
         double typicalTransmissionTime = 0.0;
+        int linkBps = 8;
         RandomGenerator random;
         long seed = 42;
         int sourceCount = 2;
@@ -71,6 +76,7 @@ public class ConfigFile {
         int qBufferSize = 32;
         int sinkGatewayPropDelay = 30;
         int packetSizeBytes = 8;
+        int sinkGatewayDataRateInbps = 16;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -81,8 +87,8 @@ public class ConfigFile {
             minTh = Double.parseDouble(loadProps.getProperty("minTh"));
             maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
-            typicalTransmissionTime = Double.parseDouble(loadProps.getProperty("typicalTransmissionTime"));
             seed = Integer.parseInt(loadProps.getProperty("seed"));
+            linkBps = Integer.parseInt(loadProps.getProperty("linkBps"));
             sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
             outputDir = loadProps.getProperty("outputDir");
             queueType = loadProps.getProperty("queueType");
@@ -90,6 +96,7 @@ public class ConfigFile {
             demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
             qBufferSize = Integer.parseInt(loadProps.getProperty("qBufferSize"));
             sinkGatewayPropDelay = Integer.parseInt(loadProps.getProperty("sinkGatewayPropDelay"));
+            sinkGatewayDataRateInbps = Integer.parseInt(loadProps.getProperty("sinkGatewayDataRateInbps"));
             packetSizeBytes = Integer.parseInt(loadProps.getProperty("packetSizeBytes"));
             
         } catch (IOException e) {
@@ -111,11 +118,11 @@ public class ConfigFile {
                 if (arg.startsWith("--maxP=")) {
                     maxP = Double.parseDouble(arg.substring(7));
                 }
-                if (arg.startsWith("--typicalTransmissionTime=")) {
-                    typicalTransmissionTime = Double.parseDouble(arg.substring(26));
-                }
                 if (arg.startsWith("--seed=")) {
                     seed = Integer.parseInt(arg.substring(7));
+                }
+                if (arg.startsWith("--linkBps=")) {
+                    linkBps = Integer.parseInt(arg.substring(10));
                 }
                 if (arg.startsWith("--sourceCount=")) {
                     sourceCount = Integer.parseInt(arg.substring(14));
@@ -138,6 +145,9 @@ public class ConfigFile {
                 if (arg.startsWith("--sinkGatewayPropDelay=")) {
                     sinkGatewayPropDelay = Integer.parseInt(arg.substring(23));
                 }
+                if (arg.startsWith("--sinkGatewayDataRateInbps=")) {
+                    sinkGatewayDataRateInbps = Integer.parseInt(arg.substring(27));
+                }
                 if (arg.startsWith("--packetSizeBytes=")) {
                     packetSizeBytes = Integer.parseInt(arg.substring(18));
                 }
@@ -152,7 +162,8 @@ public class ConfigFile {
         this.minTh = minTh;
         this.maxTh = maxTh;
         this.maxP = maxP;
-        this.typicalTransmissionTime = typicalTransmissionTime;
+        this.linkBps = linkBps;
+        this.typicalTransmissionTime = packetSizeBytes * 8 / linkBps;
         this.random = random;
         this.seed = seed;
         this.sourceCount = sourceCount;
@@ -163,12 +174,38 @@ public class ConfigFile {
         this.qBufferSize = qBufferSize;
         this.sinkGatewayPropDelay = sinkGatewayPropDelay;
         this.packetSizeBytes = packetSizeBytes;
+        this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
         // Make the arrays
-        this.sourceChannelDataRateInbps = new int[this.sourceCount];
-        this.sourcePacketTravelTimeToGateway = new int[this.sourceCount];
-        this.sourceModel = new String[this.sourceCount];
-        this.sourcePacketsPerSecond = new double[this.sourceCount];
-        this.sourceParetoAlpha = new double[this.sourceCount];
+        int[] sourceChannelDataRateInbps = new int[this.sourceCount];
+        for (int element : sourceChannelDataRateInbps) {
+            element = 100000000;
+        }
+
+        int[] sourcePacketTravelTimeToGateway = new int[this.sourceCount];
+        for (int element : sourcePacketTravelTimeToGateway) {
+            element = (this.random.nextInt() % 4) +1;
+        }
+
+        String[] sourceModel = new String[this.sourceCount];
+        for (int i = 0; i < this.sourceCount; i++) {
+            sourceModel[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
+        }
+
+        double[] sourcePacketsPerSecond = new double[this.sourceCount];
+        for (double element : sourcePacketsPerSecond) {
+            element = 2000.0;
+        }
+
+        double[] sourceParetoAlpha = new double[this.sourceCount];
+        for (int i = 0; i < this.sourceCount; i++) {
+            sourceParetoAlpha[i] = (sourceModel[i].equals("PARETO")) ? 1.5 : 0;
+        }
+
+        this.sourceChannelDataRateInbps = sourceChannelDataRateInbps;
+        this.sourcePacketTravelTimeToGateway = sourcePacketTravelTimeToGateway;
+        this.sourceModel = sourceModel;
+        this.sourcePacketsPerSecond = sourcePacketsPerSecond;
+        this.sourceParetoAlpha = sourceParetoAlpha;
     }
 }
