@@ -78,9 +78,9 @@ public class Gateway implements NetworkingDevice {
     */
     public void SendPacket(Packet packet) {
         if (packet.getPacketType() == PacketType.ACK) {
-            int ackArrivalTime;
+            double ackArrivalTime;
             if (packet.getSender() instanceof TrafficSource) {
-                int ackTravelTime = ((TrafficSource) packet.getSender()).getPacketTravelTimeToGateway();
+                double ackTravelTime = ((TrafficSource) packet.getSender()).getPacketTravelTimeToGateway();
                 ackArrivalTime = eventSimulator.now() + ackTravelTime;
             }
             else { // This should never happen because the SINK should never send DATA
@@ -100,9 +100,9 @@ public class Gateway implements NetworkingDevice {
             // channelDatarate = 1000000 bps / 1000 =  1000 bpms
             // Time to transmit = 8000 / 1000 = 8 ms
             int packetSizeInBits = packet.getSize() * 8;
-            int timeToTransmit = (int) Math.ceil(packetSizeInBits * 1000 / (double) channelDataRateToSinkInbps);
-            int timeTransmissionEnds = eventSimulator.now() + timeToTransmit;
-            int timePacketArrives = timeTransmissionEnds + packetTravelTimeToSinkInMS;
+            double timeToTransmit = packetSizeInBits * 1000 / channelDataRateToSinkInbps;
+            double timeTransmissionEnds = eventSimulator.now() + timeToTransmit;
+            double timePacketArrives = timeTransmissionEnds + packetTravelTimeToSinkInMS;
             // Create PacketArrivedEvent
             PacketArrivedEvent arrival = new PacketArrivedEvent(timePacketArrives, packet, sink);
             // Create and Schedule transmission complete event

@@ -7,7 +7,7 @@ public class PacketArrivedEvent extends Event{
     private NetworkingDevice recipientOfPacket;
 
     // Recipeint != final destination. i.e. source -> gateway -> sink but gateway is a recipient at some point
-    public PacketArrivedEvent(int activationTime, Packet packet, NetworkingDevice recipientOfPacket) {
+    public PacketArrivedEvent(double activationTime, Packet packet, NetworkingDevice recipientOfPacket) {
         super(activationTime);
 
         this.packet = packet;

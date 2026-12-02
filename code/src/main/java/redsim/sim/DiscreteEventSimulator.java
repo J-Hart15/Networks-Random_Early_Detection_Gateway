@@ -18,10 +18,10 @@ The discrete event engine:
 public class DiscreteEventSimulator {
 
     // Milliseconds since simulation time began
-    private int currentMillisecond = 0;
+    private double currentMillisecond = 0.0;
 
     // The millisecond which is the last millisecond of the simulation. I.e. if this is 1589018941 then we simulate that ms and then quit
-    private int endTimestamp;
+    private double endTimestamp;
 
     // This should naturally order the events by activationTime but needs to be tested
     private PriorityQueue<Event> eventQueue;
@@ -33,7 +33,7 @@ public class DiscreteEventSimulator {
      * @param startingEvents    Initial PriorityQueue of events that begins the event execution.
      *                          Should include an event for all sources sending their initial packet
      */
-    public DiscreteEventSimulator(int endTimestamp, PriorityQueue<Event> startingEvents) {
+    public DiscreteEventSimulator(double endTimestamp, PriorityQueue<Event> startingEvents) {
         this.endTimestamp = endTimestamp;
         this.eventQueue = startingEvents;
 
@@ -41,7 +41,7 @@ public class DiscreteEventSimulator {
     }
 
     // Get current simulation time millisecond
-    public int now() {
+    public double now() {
         return currentMillisecond;
     }
 
@@ -51,18 +51,20 @@ public class DiscreteEventSimulator {
     }
 
     public void StartSimulation() {
-       //This could probably break since if there are no events -> then no events will ever be added by another event
+        // Loop until we reach end of time
         while (currentMillisecond < endTimestamp) {
+            // If there are no more events -> nothing creates new events -> sim is done
             if (eventQueue.size() == 0)
-                continue;
+                break;
 
-            while (eventQueue.peek().GetActivationTime() == currentMillisecond) {
-                Event currentEvent = eventQueue.poll();
-                pastEvents.add(currentEvent);
-                currentEvent.OnActivated();
-            }
+            // Get next event and set current time equal to 
+            // the activation time of that event
+            Event currentEvent = eventQueue.poll();
+            currentMillisecond = currentEvent.GetActivationTime();
+            pastEvents.add(currentEvent);
 
-            currentMillisecond += 1;
+            //Activate the event's trigger
+            currentEvent.OnActivated();
         }
     }
 
