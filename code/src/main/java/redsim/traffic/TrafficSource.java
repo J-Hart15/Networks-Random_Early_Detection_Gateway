@@ -572,7 +572,6 @@ public class TrafficSource implements NetworkingDevice {
     public int getSourceID(){
         return sourceID;
     }
-}
 
     public String getName() {
         return name;
