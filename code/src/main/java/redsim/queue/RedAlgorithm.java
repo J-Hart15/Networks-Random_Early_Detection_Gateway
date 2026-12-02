@@ -108,6 +108,10 @@ public final class RedAlgorithm extends Queue{
     *       return BUFFER_FULL
     * 
     */
+   /**   (non-Javadoc)
+    * 
+    * @see redsim.queue.Queue#onPacketArrival(redsim.packet.Packet, double)
+    */
     @Override
     public Decision onPacketArrival(Packet p, double time) {
         Decision d = decide(queueSize(), time);

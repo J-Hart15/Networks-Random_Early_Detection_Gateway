@@ -27,6 +27,13 @@ public abstract class Queue {
         this.qBack = 0;
     }
 
+    /**
+     * 
+     * @param p Packet
+     * @param time current simulated time, in seconds
+     * @return Packet Decision Decision
+     * @see redsim.queue.Queue.Decision
+     */
     public abstract Decision onPacketArrival(Packet p, double time);
     
     public int queueSize(){

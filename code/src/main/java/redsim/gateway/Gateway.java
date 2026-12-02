@@ -57,7 +57,8 @@ public class Gateway implements NetworkingDevice {
             }
         }
         else {
-            Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now());
+            // Divide by 1000 because onPacketArrival for RedAlgorithm calls decide which expects time in seconds
+            Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now() / 1000);
 
             if (decision == Queue.Decision.ADMIT) {
                 Packet ack = packet.generateACKForThisPacket(this, sink, eventSimulator.now());
