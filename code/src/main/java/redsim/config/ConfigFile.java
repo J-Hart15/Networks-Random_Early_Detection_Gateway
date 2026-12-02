@@ -191,35 +191,29 @@ public class ConfigFile {
         this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
         // Make the arrays
-        int[] sourceChannelDataRateInbps = new int[this.sourceCount];
-        for (int element : sourceChannelDataRateInbps) {
-            element = 100000000;
-        }
+        int[] sourceDataRates = new int[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourceDataRates[i] = 100_000_000;
 
-        int[] sourcePacketTravelTimeToGateway = new int[this.sourceCount];
-        for (int element : sourcePacketTravelTimeToGateway) {
-            element = (this.random.nextInt() % 4) +1;
-        }
+        int[] sourcePacketTimeGateway = new int[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourcePacketTimeGateway[i] = (this.random.nextInt() % 4) +1;
 
-        String[] sourceModel = new String[this.sourceCount];
+        String[] sourceModelName = new String[this.sourceCount];
         for (int i = 0; i < this.sourceCount; i++) {
-            sourceModel[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
+            sourceModelName[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
         }
 
-        double[] sourcePacketsPerSecond = new double[this.sourceCount];
-        for (double element : sourcePacketsPerSecond) {
-            element = 2000.0;
-        }
+        double[] sourcePacketsPS = new double[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourcePacketsPS[i] = 2_000.0 ;
 
-        double[] sourceParetoAlpha = new double[this.sourceCount];
+        double[] sourceParetoAlphaValue = new double[this.sourceCount];
         for (int i = 0; i < this.sourceCount; i++) {
-            sourceParetoAlpha[i] = (sourceModel[i].equals("PARETO")) ? 1.5 : 0;
+            sourceParetoAlphaValue[i] = (sourceModelName[i].equals("PARETO")) ? 1.5 : 0;
         }
 
-        this.sourceChannelDataRateInbps = sourceChannelDataRateInbps;
-        this.sourcePacketTravelTimeToGateway = sourcePacketTravelTimeToGateway;
-        this.sourceModel = sourceModel;
-        this.sourcePacketsPerSecond = sourcePacketsPerSecond;
-        this.sourceParetoAlpha = sourceParetoAlpha;
+        this.sourceChannelDataRateInbps = sourceDataRates;
+        this.sourcePacketTravelTimeToGateway = sourcePacketTimeGateway;
+        this.sourceModel = sourceModelName;
+        this.sourcePacketsPerSecond = sourcePacketsPS;
+        this.sourceParetoAlpha = sourceParetoAlphaValue;
     }
 }
