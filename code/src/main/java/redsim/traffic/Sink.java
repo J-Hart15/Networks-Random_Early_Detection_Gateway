@@ -9,6 +9,8 @@ public class Sink implements NetworkingDevice {
     private NetworkingDevice gateway;
     private double packetTravelTimeToGateway;
 
+    private String name = "Sink";
+
     // Packet travel time is t_prop/time it takes for packet to travel from the Sink to the Gateway, for use in scheduling when ACK packets arrive at the gateway
     // In figure 4 of the research paper this is 2ms
     // We do not need the bandwidth from sink to gateway because Sink only sends ACK and those just take t_prop
@@ -29,6 +31,14 @@ public class Sink implements NetworkingDevice {
 
         PacketArrivedEvent e = new PacketArrivedEvent(ackArrivalTime, packet, gateway);
         simulator.ScheduleEvent(e);
+    }
+
+    public void setName(String newName) {
+        name = newName;
+    }
+
+    public String getName() {
+        return name;
     }
 
     //This networking device finished sending a packet so we are ready to send another packet

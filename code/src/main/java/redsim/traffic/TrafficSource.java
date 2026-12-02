@@ -30,6 +30,9 @@ import java.util.ArrayDeque;
  * TODO: Still need to implement the TCP algorithm including the sliding window, slow-start, as well as Poisson&Pareto distributions
  */
 public class TrafficSource implements NetworkingDevice {
+    // Human readable name for printing things
+    private String name;
+    
     private ArrayDeque<Packet> packetsToSend; 
     private DiscreteEventSimulator simualator;
     private Gateway gateway;
@@ -167,7 +170,8 @@ public class TrafficSource implements NetworkingDevice {
  */
 
 
-    public TrafficSource(DiscreteEventSimulator simualator, Gateway gateway, int channelDataRateInbps, double packetTravelTimeToGateway) {
+    public TrafficSource(String name, DiscreteEventSimulator simualator, Gateway gateway, int channelDataRateInbps, double packetTravelTimeToGateway) {
+        this.name = name;
         
         // Random Traffic: No two runs will be the same
         this.random = new Random();
@@ -558,5 +562,12 @@ public class TrafficSource implements NetworkingDevice {
 
     public long getFastRetransmits(){
         return fastRetransmits;
+    }
+
+    public String getName() {
+        return name;
+    }
+    public void setName(String newName) {
+        name = newName;
     }
 }

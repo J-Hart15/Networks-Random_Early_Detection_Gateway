@@ -19,6 +19,6 @@ public class AckTimeoutEvent extends Event {
 
     @Override 
     public String toString() {
-        return "ACK Timeout Event, packetId=" + packetId + ", " + super.toString();
+        return "ACKTimeoutEvent, packetId=" + packetId +  ", device=" + device.getName() + ", " + super.toString();
     }
 }

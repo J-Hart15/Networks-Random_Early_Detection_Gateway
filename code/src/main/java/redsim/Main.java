@@ -73,7 +73,7 @@ public class Main {
             //6. Sources
             TrafficSource[] sources = new TrafficSource[cfg.sourceCount];
             for (int i = 0; i < cfg.sourceCount; i++) {
-                TrafficSource s = new TrafficSource(sim, gateway, cfg.sourceChannelDataRateInbps[i],
+                TrafficSource s = new TrafficSource("Source" + i, sim, gateway, cfg.sourceChannelDataRateInbps[i],
                     cfg.sourcePacketTravelTimeToGateway[i]);
 
                 s.setSeed(sourceSeeds[i]);

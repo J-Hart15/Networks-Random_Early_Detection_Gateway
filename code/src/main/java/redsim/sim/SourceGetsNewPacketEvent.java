@@ -22,7 +22,7 @@ public class SourceGetsNewPacketEvent extends Event {
 
     @Override 
     public String toString() {
-        return "SourceGetsNewPacketEvent, " + super.toString();
+        return "SourceGetsNewPacketEvent, source=" + source.getName() + ", " + super.toString();
     }
 
 }

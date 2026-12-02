@@ -21,6 +21,9 @@ public class Gateway implements NetworkingDevice {
     private int packetTravelTimeToSinkInMS; 
     private int channelDataRateToSinkInbps;
 
+    // Human readable name for getName
+    private String name = "Gateway";
+
     public Gateway(DiscreteEventSimulator eventSimulator, Sink sink, Queue queue, int channelDataRateToSinkInbps, int packetTravelTimeToSinkInMS) {
         this.eventSimulator = eventSimulator;
         this.sink = sink;
@@ -127,6 +130,14 @@ public class Gateway implements NetworkingDevice {
             busyLink = true;
             SendPacket(nextPacket);
         }
+    }
+
+    public void setName(String newName) {
+        this.name = newName;
+    }
+
+    public String getName() {
+        return name;
     }
 
     /** 

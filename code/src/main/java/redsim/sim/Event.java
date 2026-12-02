@@ -42,7 +42,7 @@ public abstract class Event implements Comparable<Event> {
 
     @Override 
     public String toString() {
-        return "activation time=" + activationTime;
+        return "activation_time=" + activationTime;
     }
     
 }

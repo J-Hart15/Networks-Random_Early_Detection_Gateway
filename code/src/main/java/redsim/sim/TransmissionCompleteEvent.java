@@ -25,6 +25,6 @@ public class TransmissionCompleteEvent extends Event{
 
     @Override 
     public String toString() {
-        return "TransmissionCompleteEvent, " + super.toString();
+        return "TransmissionCompleteEvent, sender=" + sender.getName() +  ", destination=" + packetArrivedEvent.getRecipientOfPacket().getName() + ", " + super.toString();
     }
 }
