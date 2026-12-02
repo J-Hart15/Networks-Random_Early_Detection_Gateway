@@ -72,6 +72,8 @@ public class ConfigFile {
         long seed = 42;
         int sourceCount = 2;
         String outputDir = "";
+        String traceFile = "trace.csv";
+        String statsFile = "summary.csv";
         String queueType = "DropTailAlgorithm";
         int simDuration = 60;
         boolean demoRun = true;
@@ -93,6 +95,8 @@ public class ConfigFile {
             linkBps = Integer.parseInt(loadProps.getProperty("linkBps"));
             sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
             outputDir = loadProps.getProperty("outputDir");
+            traceFile = loadProps.getProperty("traceFile");
+            statsFile = loadProps.getProperty("statsFile");
             queueType = loadProps.getProperty("queueType");
             simDuration = Integer.parseInt(loadProps.getProperty("simDuration"));
             demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
@@ -130,6 +134,12 @@ public class ConfigFile {
                     sourceCount = Integer.parseInt(arg.substring(14));
                 }
                 if (arg.startsWith("--outputDir=")) {
+                    outputDir = arg.substring(12);
+                }
+                if (arg.startsWith("--traceFile=")) {
+                    outputDir = arg.substring(12);
+                }
+                if (arg.startsWith("--statsFile=")) {
                     outputDir = arg.substring(12);
                 }
                 if (arg.startsWith("--queueType=")) {
@@ -170,6 +180,8 @@ public class ConfigFile {
         this.seed = seed;
         this.sourceCount = sourceCount;
         this.outputDir = outputDir;
+        this.traceFile = traceFile;
+        this.statsFile = statsFile;
         this.queueType = queueType;
         this.simDuration = simDuration;
         this.demoRun = demoRun;
