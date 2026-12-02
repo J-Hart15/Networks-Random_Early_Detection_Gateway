@@ -21,4 +21,12 @@ public class AckTimeoutEvent extends Event {
     public String toString() {
         return "ACKTimeoutEvent, packetId=" + packetId +  ", device=" + device.getName() + ", " + super.toString();
     }
+
+    public int getPacketId() {
+        return packetId;
+    }
+
+    public NetworkingDevice getDevice() {
+        return device;
+    }
 }
