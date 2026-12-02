@@ -91,7 +91,7 @@ public class ConfigFile {
             minTh = Double.parseDouble(loadProps.getProperty("minTh"));
             maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
-            seed = Integer.parseInt(loadProps.getProperty("seed"));
+            seed = Long.parseLong(loadProps.getProperty("seed"));
             linkBps = Integer.parseInt(loadProps.getProperty("linkBps"));
             sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
             outputDir = loadProps.getProperty("outputDir");
@@ -125,7 +125,7 @@ public class ConfigFile {
                     maxP = Double.parseDouble(arg.substring(7));
                 }
                 if (arg.startsWith("--seed=")) {
-                    seed = Integer.parseInt(arg.substring(7));
+                    seed = Long.parseLong(arg.substring(7));
                 }
                 if (arg.startsWith("--linkBps=")) {
                     linkBps = Integer.parseInt(arg.substring(10));
@@ -175,7 +175,7 @@ public class ConfigFile {
         this.maxTh = maxTh;
         this.maxP = maxP;
         this.linkBps = linkBps;
-        this.typicalTransmissionTime = packetSizeBytes * 8 / linkBps;
+        this.typicalTransmissionTime = packetSizeBytes * 8.0 / (double) linkBps;
         this.random = random;
         this.seed = seed;
         this.sourceCount = sourceCount;
