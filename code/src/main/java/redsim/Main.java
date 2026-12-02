@@ -54,8 +54,8 @@ public class Main {
             return;
         }
 
-        try (CsvTraceWriter trace = new CsvTraceWriter(outDir.resolve("trace.csv"))) {
-            FlowStats stats = new FlowStats(cfg.sourceCount);
+        try (CsvTraceWriter trace = new CsvTraceWriter(outDir.resolve(cfg.traceFile))) {
+            FlowStats stats = new FlowStats(cfg.sourceCount, outDir.resolve(cfg.statsFile));
 
             //5. Topology
             Queue queue = cfg.queueType.equalsIgnoreCase("DROPTAIL")
@@ -73,17 +73,18 @@ public class Main {
             //6. Sources
             TrafficSource[] sources = new TrafficSource[cfg.sourceCount];
             for (int i = 0; i < cfg.sourceCount; i++) {
-                TrafficSource s = new TrafficSource("Source" + i, sim, gateway, cfg.sourceChannelDataRateInbps[i],
-                    cfg.sourcePacketTravelTimeToGateway[i]);
+                TrafficSource source = new TrafficSource("Source" + i, sim, gateway, cfg.sourceChannelDataRateInbps[i],
+                    cfg.sourcePacketTravelTimeToGateway[i], i);
 
-                s.setSeed(sourceSeeds[i]);
-                s.setDestiniation(sink);
+                source.setTrace(trace);
+                source.setSeed(sourceSeeds[i]);
+                source.setDestiniation(sink);
                 if (cfg.sourceModel[i].equalsIgnoreCase("PARETO"))
-                    s.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
+                    source.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
                 else
-                    s.poissonTraffic(cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
-                s.startTraffic(0);
-                sources[i] = s;
+                    source.poissonTraffic(cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
+                source.startTraffic(0);
+                sources[i] = source;
             }
 
             //7. Run
@@ -91,7 +92,7 @@ public class Main {
             sim.StartSimulation();
 
             //8. Finish
-            stats.writeSummary(outDir.resolve("summary.csv"), sources, cfg.simDuration);
+            stats.writeSummary(sources, cfg.simDuration);
             stats.printSummary(sources, cfg.simDuration);
         } catch (IOException e) {
             System.err.println("error: writing results failed: " + e.getMessage());
@@ -99,6 +100,6 @@ public class Main {
         }
 
         //9. Demo: replay the finished trace (after try-with-resources has closed and flushed it)
-        if (cfg.demoRun) CsvTraceWriter.replay(outDir.resolve("trace.csv"), cfg.simDuration);
+        if (cfg.demoRun) CsvTraceWriter.replay(outDir.resolve(cfg.traceFile), cfg.simDuration);
     }
 }

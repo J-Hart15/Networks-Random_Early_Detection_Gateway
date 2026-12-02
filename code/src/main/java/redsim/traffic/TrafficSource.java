@@ -13,6 +13,7 @@ import redsim.sim.AckTimeoutEvent;
 import redsim.sim.PacketArrivedEvent;
 import redsim.sim.SourceGetsNewPacketEvent;
 import redsim.sim.TransmissionCompleteEvent;
+import redsim.stats.CsvTraceWriter;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +23,7 @@ import java.util.Set;
 
 
 import java.util.ArrayDeque;
+
 
 /**
  * 
@@ -34,7 +36,7 @@ public class TrafficSource implements NetworkingDevice {
     private String name;
     
     private ArrayDeque<Packet> packetsToSend; 
-    private DiscreteEventSimulator simualator;
+    private DiscreteEventSimulator simulator;
     private Gateway gateway;
 
     // Data rate in bps for the channel between this source and sink. 
@@ -45,6 +47,11 @@ public class TrafficSource implements NetworkingDevice {
     // In figure 4, this is 1ms for sink 1, 4ms for sink 2...
     // Used when calculating schedule time for PacketRecievedEvent
     private double packetTravelTimeToGateway;
+
+    //Stat Tracer for logging packet sends
+    private CsvTraceWriter trace;
+
+    private int sourceID;
 
 
 /**
@@ -165,27 +172,19 @@ public class TrafficSource implements NetworkingDevice {
 
     private long packetsGenerated = 0, packetsSent = 0, retransmissions = 0, timeouts = 0, fastRetransmits = 0;
 
-/**
- * Big ending chunk of new added code
- */
-
-
-    public TrafficSource(String name, DiscreteEventSimulator simualator, Gateway gateway, int channelDataRateInbps, double packetTravelTimeToGateway) {
+    public TrafficSource(String name, DiscreteEventSimulator simulator, Gateway gateway, int channelDataRateInbps, int packetTravelTimeToGateway, int sourceID) {
         this.name = name;
-        
         // Random Traffic: No two runs will be the same
         this.random = new Random();
         
         this.packetsToSend = new ArrayDeque<Packet>();
 
-        this.simualator = simualator;
+        this.simulator = simulator;
         this.gateway = gateway;
         this.channelDataRate = channelDataRateInbps;
         this.packetTravelTimeToGateway = packetTravelTimeToGateway;
-        
-    
-
         this.destination = gateway;
+        this.sourceID = sourceID;
 
     }
 
@@ -287,7 +286,7 @@ public class TrafficSource implements NetworkingDevice {
             return;
 
         if (!retransmitted.contains(seq) && sendTime.containsKey(seq)){
-            updateRto(simualator.now() - sendTime.get(seq));
+            updateRto(simulator.now() - sendTime.get(seq));
         }
         ackedAboveBase.add(seq);
 
@@ -345,7 +344,7 @@ public class TrafficSource implements NetworkingDevice {
             linkQueue.add(packet);
             return;
         }
-        startTransmission(packet, Math.max(simualator.now(), linkFree));
+        startTransmission(packet, Math.max(simulator.now(), linkFree));
     }
     
 
@@ -364,7 +363,7 @@ public class TrafficSource implements NetworkingDevice {
     public void OnACKTimeout(int packetId) {
         if (timerSeq == -1 || timerSeq != base || !seqToPacket.containsKey(base))
             return;
-        if (simualator.now() < timerDeadline) return;
+        if (simulator.now() < timerDeadline) return;
 
         timeouts++;
         slowStartThreshold = Math.max(networkSize() / 2.0, 2.0);
@@ -388,20 +387,20 @@ public class TrafficSource implements NetworkingDevice {
     private void startTransmission(Packet packet, double startTime){
         busyLink = true;
         linkFree = startTime + packet.getSize() * 8.0 * 1000.0 / channelDataRate;
-        Double doneAt = Math.max(linkFree, simualator.now());
+        Double doneAt = Math.max(linkFree, simulator.now());
 
         PacketArrivedEvent arrival = new PacketArrivedEvent(doneAt + packetTravelTimeToGateway, packet, gateway);
-        simualator.ScheduleEvent((new TransmissionCompleteEvent(doneAt, this, arrival, simualator)));
+        simulator.ScheduleEvent((new TransmissionCompleteEvent(doneAt, this, arrival, simulator)));
     }
 
 
     // Creating next generated packet and schedules a new packet event at nextArrival
     private void scheduleNextGeneratedPacket(){
-        double t = Math.max(nextArrival, simualator.now());
+        double t = Math.max(nextArrival, simulator.now());
 
         pendingGenerated = new Packet(this, destination, packetSizeBytes, t, PacketType.DATA, -1);
 
-        simualator.ScheduleEvent(new SourceGetsNewPacketEvent(t, pendingGenerated, this));
+        simulator.ScheduleEvent(new SourceGetsNewPacketEvent(t, pendingGenerated, this));
     }
 
     // When packet AFTER the one at time 't' arrives
@@ -475,9 +474,12 @@ public class TrafficSource implements NetworkingDevice {
             retransmissions++;
             retransmitted.add(seq);
         }
-        sendTime.put(seq, simualator.now());
+        sendTime.put(seq, simulator.now());
         highestSent = Math.max(highestSent, seq);
         SendPacket(p);
+        if (trace != null) trace.logPacketSent(simulator.now(), p.getID(), sourceID,
+                isRetransmission ? "RETRANSMISSION" : "PACKET_SENT");
+
         if (timerSeq == -1)
             restartTimer();
     }
@@ -518,8 +520,12 @@ public class TrafficSource implements NetworkingDevice {
             return;
         }
         timerSeq = base;
-        timerDeadline = simualator.now() + retransmissionTimeout;
-        simualator.ScheduleEvent((new AckTimeoutEvent(timerDeadline, this)));
+        timerDeadline = simulator.now() + retransmissionTimeout;
+        simulator.ScheduleEvent((new AckTimeoutEvent(timerDeadline, this)));
+    }
+
+    public void setTrace(CsvTraceWriter trace){
+        this.trace = trace;
     }
 
     // GETTERS
@@ -562,6 +568,9 @@ public class TrafficSource implements NetworkingDevice {
 
     public long getFastRetransmits(){
         return fastRetransmits;
+    }
+    public int getSourceID(){
+        return sourceID;
     }
 
     public String getName() {
