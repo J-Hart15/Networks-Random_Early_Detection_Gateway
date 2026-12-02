@@ -71,4 +71,12 @@ public class DiscreteEventSimulator {
     public PriorityQueue<Event> GetQueue() {
         return this.eventQueue;
     }
+
+    public void setQueue(PriorityQueue<Event> queue) {
+        this.eventQueue = queue;
+    }
+
+    public ArrayList<Event> getPastEvents() {
+        return pastEvents;
+    }
 }
