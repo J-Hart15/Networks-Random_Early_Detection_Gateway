@@ -64,8 +64,16 @@ public class Gateway implements NetworkingDevice {
             Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now() / 1000);
 
             if (decision == Queue.Decision.ADMIT) {
-                Packet ack = packet.generateACKForThisPacket(this, sink, eventSimulator.now());
+                Packet ack = packet.generateACKForThisPacket(this, packet.getSender(), eventSimulator.now());
                 SendPacket(ack);
+
+                if (!busyLink) {
+                    Packet nextPacket = queue.popPacket(eventSimulator.now());
+
+                    if (nextPacket != null) {
+                        SendPacket(nextPacket);
+                    }
+                }
             }
         }
     }
@@ -83,8 +91,8 @@ public class Gateway implements NetworkingDevice {
     public void SendPacket(Packet packet) {
         if (packet.getPacketType() == PacketType.ACK) {
             double ackArrivalTime;
-            if (packet.getSender() instanceof TrafficSource) {
-                double ackTravelTime = ((TrafficSource) packet.getSender()).getPacketTravelTimeToGateway();
+            if (packet.getDestination() instanceof TrafficSource) {
+                double ackTravelTime = ((TrafficSource) packet.getDestination()).getPacketTravelTimeToGateway();
                 ackArrivalTime = eventSimulator.now() + ackTravelTime;
             }
             else { // This should never happen because the SINK should never send DATA
@@ -104,7 +112,7 @@ public class Gateway implements NetworkingDevice {
             // channelDatarate = 1000000 bps / 1000 =  1000 bpms
             // Time to transmit = 8000 / 1000 = 8 ms
             int packetSizeInBits = packet.getSize() * 8;
-            double timeToTransmit = packetSizeInBits * 1000 / channelDataRateToSinkInbps;
+            double timeToTransmit = (packetSizeInBits * 1000) / (double) channelDataRateToSinkInbps;
             double timeTransmissionEnds = eventSimulator.now() + timeToTransmit;
             double timePacketArrives = timeTransmissionEnds + packetTravelTimeToSinkInMS;
             // Create PacketArrivedEvent
