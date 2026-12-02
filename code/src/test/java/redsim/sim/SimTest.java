@@ -19,6 +19,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 
+import redsim.stats.CsvTraceWriter;
+
 public class SimTest {
 
     private DiscreteEventSimulator simulator;
@@ -100,7 +102,7 @@ public class SimTest {
         Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);
         gateway.setSink(sink);
 
-        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway);
+        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway, 0);
         source1.setSeed(master.nextLong());
         source1.setDestiniation(sink);
 

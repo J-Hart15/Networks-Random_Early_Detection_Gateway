@@ -77,7 +77,8 @@ public class FlowStats {
         rows.add(String.format(Locale.ROOT, "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s", "Source_ID", "Sent", "Delivered", "Retransmissions","Timeouts", "Rand_Drops", "Forced_Drops", "Overflow_Drops", "Avg_Queue_Delay(ms)", "Throughput(pkt/ms)", "Jain_Index"));
 
         //Total between all sourcs
-        int sent = 0, delivered = 0, retrans = 0, timeouts = 0, rand = 0, forced = 0, overflow = 0, deps = 0;
+        long sent = 0, delivered = 0, retrans = 0, timeouts = 0; 
+        int rand = 0, forced = 0, overflow = 0, deps = 0;
         double delaySum = 0.0;
 
         for (TrafficSource source : sources){
