@@ -76,7 +76,7 @@ public class ConfigFile {
         int qBufferSize = 32;
         int sinkGatewayPropDelay = 30;
         int packetSizeBytes = 8;
-        int sinkGatewayDataRateInbps = 1;
+        int sinkGatewayDataRateInbps = 16;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -96,6 +96,7 @@ public class ConfigFile {
             demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
             qBufferSize = Integer.parseInt(loadProps.getProperty("qBufferSize"));
             sinkGatewayPropDelay = Integer.parseInt(loadProps.getProperty("sinkGatewayPropDelay"));
+            sinkGatewayDataRateInbps = Integer.parseInt(loadProps.getProperty("sinkGatewayDataRateInbps"));
             packetSizeBytes = Integer.parseInt(loadProps.getProperty("packetSizeBytes"));
             
         } catch (IOException e) {
@@ -143,6 +144,9 @@ public class ConfigFile {
                 }
                 if (arg.startsWith("--sinkGatewayPropDelay=")) {
                     sinkGatewayPropDelay = Integer.parseInt(arg.substring(23));
+                }
+                if (arg.startsWith("--sinkGatewayDataRateInbps=")) {
+                    sinkGatewayDataRateInbps = Integer.parseInt(arg.substring(27));
                 }
                 if (arg.startsWith("--packetSizeBytes=")) {
                     packetSizeBytes = Integer.parseInt(arg.substring(18));
