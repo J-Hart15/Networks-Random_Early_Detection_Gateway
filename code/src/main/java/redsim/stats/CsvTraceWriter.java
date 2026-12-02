@@ -8,8 +8,8 @@ import java.nio.file.Path;
 
 import java.util.Locale;
 public class CsvTraceWriter implements AutoCloseable {
-    public Path filePath;
-    public PrintWriter outWriter;
+    private final Path filePath;
+    private final PrintWriter outWriter;
 
     public CsvTraceWriter(Path file) throws IOException{
         this.filePath = file;
@@ -36,9 +36,9 @@ public class CsvTraceWriter implements AutoCloseable {
             while ((line = br.readLine()) != null) {
                 String[] values = line.split(",");
                 double timeMs = Double.parseDouble(values[0]);
-                System.out.println(line);
-                Thread.sleep(5);                      // small delay so it's readable
                 if (timeMs > simDuration) break;
+                System.out.println(line);
+                Thread.sleep(2);                      // small delay so it's readable
             }
         } catch (IOException e) {
             e.printStackTrace();

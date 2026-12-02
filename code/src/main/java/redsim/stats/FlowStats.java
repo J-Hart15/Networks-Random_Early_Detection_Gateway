@@ -4,15 +4,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+
 import java.io.PrintWriter;
 
 import redsim.traffic.*;
 
 public class FlowStats {
-    private Path flowStatsPath;
+    private final Path flowStatsPath;
     private PrintWriter outWriter;
 
     private final int[] randDrops;
@@ -29,13 +27,6 @@ public class FlowStats {
         overflowDrops = new int[sourceCount];
         departures = new int[sourceCount];
         queueDelaySumMs = new double[sourceCount];
-
-        try {
-            this.outWriter = new PrintWriter(flowStatsPath.toFile());
-        } catch (java.io.FileNotFoundException e) {
-            throw new RuntimeException("Could not open flow stats file: " + flowStatsPath, e);
-        }
-        outWriter.printf(Locale.ROOT, "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n", "Source_ID", "Sent", "Delivered", "Retransmissions","Timeouts", "Rand_Drops", "Forced_Drops", "Overflow_Drops", "Avg_Queue_Delay(ms)", "Throughput(pkt/s)", "Jain_Index");
     }
     public void recordDrop(double timeMs, int sourceID, String reason){
         switch (reason) {
@@ -53,9 +44,8 @@ public class FlowStats {
 
     static double jainIndex(double[] throughputs){
         int n = throughputs.length;
-        if (n == 0) {
-            return 0.0; // or handle as per your needs
-        }
+        if (n == 0) return 0.0;
+
         double sum = 0.0;
         double sumSquares = 0.0;
 
@@ -63,6 +53,7 @@ public class FlowStats {
             sum += x;
             sumSquares += x * x;
         }
+        if (sumSquares == 0) return 0.0;
         return (sum * sum) / (n * sumSquares);
     }
 
@@ -70,13 +61,20 @@ public class FlowStats {
         for (String row : summaryRows(sources, simDurationMs)) System.out.println(row);
     }
 
-    public void writeSummary(Path file, TrafficSource[] sources, double simDuration){
-        for (String row : summaryRows(sources, simDuration)) outWriter.print(row);
+    public void writeSummary(TrafficSource[] sources, double simDuration){
+        try {
+            this.outWriter = new PrintWriter(flowStatsPath.toFile());
+            for (String row : summaryRows(sources, simDuration)) outWriter.print(row + "\n");
+        } catch (java.io.FileNotFoundException e) {
+            throw new RuntimeException("Could not open flow stats file: " + flowStatsPath, e);
+        }
+        outWriter.close();
     }
 
     private List<String> summaryRows(TrafficSource[] sources, double simDuration){
         double[] throughputs = new double[sources.length];
         List<String> rows = new ArrayList<>();
+        rows.add(String.format(Locale.ROOT, "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s", "Source_ID", "Sent", "Delivered", "Retransmissions","Timeouts", "Rand_Drops", "Forced_Drops", "Overflow_Drops", "Avg_Queue_Delay(ms)", "Throughput(pkt/ms)", "Jain_Index"));
 
         //Total between all sourcs
         int sent = 0, delivered = 0, retrans = 0, timeouts = 0, rand = 0, forced = 0, overflow = 0, deps = 0;
@@ -86,7 +84,6 @@ public class FlowStats {
             throughputs[source.getSourceID()] = source.getPacketsDelivered() / simDuration;
         }
 
-        double fairnessIndex = jainIndex(throughputs);
         for (TrafficSource source : sources){
             int id = source.getSourceID();
             rows.add(String.format(Locale.ROOT, "%d,%d,%d,%d,%d,%d,%d,%d,%.5f,%.5f,", id, source.getPacketsSent(), source.getPacketsDelivered(), source.getRetransmissions(), source.getTimeouts(), randDrops[id], forcedDrops[id], overflowDrops[id], meanQueueDelay(queueDelaySumMs[id], departures[id]), throughputs[id]));
@@ -104,11 +101,33 @@ public class FlowStats {
         rows.add(String.format(Locale.ROOT, "ALL,%d,%d,%d,%d,%d,%d,%d,%.5f,%.5f,%.5f",
                 sent, delivered, retrans, timeouts, rand, forced, overflow, meanQueueDelay(delaySum, deps),
                 delivered / simDuration, jainIndex(throughputs)));
-        return rows;
+        return align(rows);
     }
 
     private double meanQueueDelay(double sumDelay, int departures){
+        if (departures == 0) return 0;
         double mean = sumDelay / (double) departures;
         return mean;
+    }
+
+    // Right-aligns every column with spaces so the CSV lines up in the console and in a plain editor
+    private static List<String> align(List<String> rows) {
+        List<String[]> table = new ArrayList<>();
+        for (String row : rows) table.add(row.split(",", -1));
+
+        int[] width = new int[table.get(0).length];
+        for (String[] cells : table)
+            for (int c = 0; c < cells.length; c++) width[c] = Math.max(width[c], cells[c].length());
+
+        List<String> out = new ArrayList<>();
+        for (String[] cells : table) {
+            StringBuilder line = new StringBuilder();
+            for (int c = 0; c < cells.length; c++) {
+                if (c > 0) line.append(", ");
+                line.append(String.format("%" + width[c] + "s", cells[c]));
+            }
+            out.add(line.toString());
+        }
+        return out;
     }
 }

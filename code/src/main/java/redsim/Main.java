@@ -92,7 +92,7 @@ public class Main {
             sim.StartSimulation();
 
             //8. Finish
-            stats.writeSummary(outDir.resolve(cfg.statsFile), sources, cfg.simDuration);
+            stats.writeSummary(sources, cfg.simDuration);
             stats.printSummary(sources, cfg.simDuration);
         } catch (IOException e) {
             System.err.println("error: writing results failed: " + e.getMessage());
