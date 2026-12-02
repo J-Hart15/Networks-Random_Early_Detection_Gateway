@@ -25,4 +25,7 @@ public class SourceGetsNewPacketEvent extends Event {
         return "SourceGetsNewPacketEvent, source=" + source.getName() + ", " + super.toString();
     }
 
+    public TrafficSource getSource() {
+        return source;
+    }
 }
