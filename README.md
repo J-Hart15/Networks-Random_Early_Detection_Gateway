@@ -15,7 +15,7 @@ mvn clean test
 ```bash
 cd code
 mvn clean package
-java -jar target/redsim.jar --config configs/exp2-red-vs-droptail.properties --queue.type=RED
+java -jar target/redsim.jar --config configs/ --queue.type=RedAlgorithm
 ```
 
 Reproduce every dataset in the report: `code/scripts/run_experiments.sh`. Live demo: `code/scripts/demo.sh`.
