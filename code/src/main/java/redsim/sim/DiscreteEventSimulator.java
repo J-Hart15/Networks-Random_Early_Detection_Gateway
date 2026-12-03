@@ -1,7 +1,6 @@
 package redsim.sim;
 
 import java.util.PriorityQueue;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 /*
