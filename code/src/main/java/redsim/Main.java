@@ -58,7 +58,7 @@ public class Main {
             FlowStats stats = new FlowStats(cfg.sourceCount, outDir.resolve(cfg.statsFile));
 
             //5. Topology
-            Queue queue = cfg.queueType.equalsIgnoreCase("DROPTAIL")
+            Queue queue = cfg.queueType.equalsIgnoreCase("DropTailAlgorithm")
                     ? new DropTailAlgorithm(cfg.qBufferSize)
                     : new RedAlgorithm(cfg.qBufferSize, cfg.wq, cfg.minTh, cfg.maxTh, cfg.maxP,
                                             cfg.typicalTransmissionTime, redRandom);

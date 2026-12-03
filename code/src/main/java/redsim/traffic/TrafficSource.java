@@ -172,7 +172,7 @@ public class TrafficSource implements NetworkingDevice {
 
     private long packetsGenerated = 0, packetsSent = 0, retransmissions = 0, timeouts = 0, fastRetransmits = 0;
 
-    public TrafficSource(String name, DiscreteEventSimulator simulator, Gateway gateway, int channelDataRateInbps, int packetTravelTimeToGateway, int sourceID) {
+    public TrafficSource(String name, DiscreteEventSimulator simulator, Gateway gateway, int channelDataRateInbps, double packetTravelTimeToGateway, int sourceID) {
         this.name = name;
         // Random Traffic: No two runs will be the same
         this.random = new Random();

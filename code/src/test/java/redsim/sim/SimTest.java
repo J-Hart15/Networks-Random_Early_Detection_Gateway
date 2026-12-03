@@ -98,7 +98,7 @@ public class SimTest {
         Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);
         gateway.setSink(sink);
 
-        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, (int) sourcePacketTravelTimeToGateway, 1);
+        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway, 1);
         source1.setSeed(master.nextLong());
         source1.setDestiniation(sink);
 

@@ -71,7 +71,9 @@ public class ConfigFile {
         RandomGenerator random;
         long seed = 42;
         int sourceCount = 2;
-        String outputDir = "";
+        String outputDir = "results";
+        String traceFile = "trace.csv";
+        String statsFile = "summary.csv";
         String queueType = "DropTailAlgorithm";
         int simDuration = 60;
         boolean demoRun = true;
@@ -89,10 +91,12 @@ public class ConfigFile {
             minTh = Double.parseDouble(loadProps.getProperty("minTh"));
             maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
-            seed = Integer.parseInt(loadProps.getProperty("seed"));
+            seed = Long.parseLong(loadProps.getProperty("seed"));
             linkBps = Integer.parseInt(loadProps.getProperty("linkBps"));
             sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
             outputDir = loadProps.getProperty("outputDir");
+            traceFile = loadProps.getProperty("traceFile");
+            statsFile = loadProps.getProperty("statsFile");
             queueType = loadProps.getProperty("queueType");
             simDuration = Integer.parseInt(loadProps.getProperty("simDuration"));
             demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
@@ -121,7 +125,7 @@ public class ConfigFile {
                     maxP = Double.parseDouble(arg.substring(7));
                 }
                 if (arg.startsWith("--seed=")) {
-                    seed = Integer.parseInt(arg.substring(7));
+                    seed = Long.parseLong(arg.substring(7));
                 }
                 if (arg.startsWith("--linkBps=")) {
                     linkBps = Integer.parseInt(arg.substring(10));
@@ -131,6 +135,12 @@ public class ConfigFile {
                 }
                 if (arg.startsWith("--outputDir=")) {
                     outputDir = arg.substring(12);
+                }
+                if (arg.startsWith("--traceFile=")) {
+                    traceFile = arg.substring(12);
+                }
+                if (arg.startsWith("--statsFile=")) {
+                    statsFile = arg.substring(12);
                 }
                 if (arg.startsWith("--queueType=")) {
                     queueType = arg.substring(12);
@@ -154,7 +164,10 @@ public class ConfigFile {
                     packetSizeBytes = Integer.parseInt(arg.substring(18));
                 }
             }
-        }
+        } 
+        if (outputDir == null || outputDir.isBlank()) outputDir = "results";
+        if (traceFile == null || traceFile.isBlank()) traceFile = "trace.csv";
+        if (statsFile == null || statsFile.isBlank()) statsFile = "summary.csv";
 
         // make random
         random = RandomGeneratorFactory.of("L32X64MixRandom").create(seed);
@@ -165,11 +178,13 @@ public class ConfigFile {
         this.maxTh = maxTh;
         this.maxP = maxP;
         this.linkBps = linkBps;
-        this.typicalTransmissionTime = packetSizeBytes * 8 / linkBps;
+        this.typicalTransmissionTime = packetSizeBytes * 8.0 / (double) linkBps;
         this.random = random;
         this.seed = seed;
         this.sourceCount = sourceCount;
         this.outputDir = outputDir;
+        this.traceFile = traceFile;
+        this.statsFile = statsFile;
         this.queueType = queueType;
         this.simDuration = simDuration;
         this.demoRun = demoRun;
@@ -179,35 +194,29 @@ public class ConfigFile {
         this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
         // Make the arrays
-        int[] sourceChannelDataRateInbps = new int[this.sourceCount];
-        for (int element : sourceChannelDataRateInbps) {
-            element = 100000000;
-        }
+        int[] sourceDataRates = new int[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourceDataRates[i] = 100_000_000;
 
-        int[] sourcePacketTravelTimeToGateway = new int[this.sourceCount];
-        for (int element : sourcePacketTravelTimeToGateway) {
-            element = (this.random.nextInt() % 4) +1;
-        }
+        int[] sourcePacketTimeGateway = new int[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourcePacketTimeGateway[i] = (this.random.nextInt(4)) +1;
 
-        String[] sourceModel = new String[this.sourceCount];
+        String[] sourceModelName = new String[this.sourceCount];
         for (int i = 0; i < this.sourceCount; i++) {
-            sourceModel[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
+            sourceModelName[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
         }
 
-        double[] sourcePacketsPerSecond = new double[this.sourceCount];
-        for (double element : sourcePacketsPerSecond) {
-            element = 2000.0;
-        }
+        double[] sourcePacketsPS = new double[this.sourceCount];
+        for (int i = 0; i < sourceCount; i++) sourcePacketsPS[i] = 2_000.0 ;
 
-        double[] sourceParetoAlpha = new double[this.sourceCount];
+        double[] sourceParetoAlphaValue = new double[this.sourceCount];
         for (int i = 0; i < this.sourceCount; i++) {
-            sourceParetoAlpha[i] = (sourceModel[i].equals("PARETO")) ? 1.5 : 0;
+            sourceParetoAlphaValue[i] = (sourceModelName[i].equals("PARETO")) ? 1.5 : 0;
         }
 
-        this.sourceChannelDataRateInbps = sourceChannelDataRateInbps;
-        this.sourcePacketTravelTimeToGateway = sourcePacketTravelTimeToGateway;
-        this.sourceModel = sourceModel;
-        this.sourcePacketsPerSecond = sourcePacketsPerSecond;
-        this.sourceParetoAlpha = sourceParetoAlpha;
+        this.sourceChannelDataRateInbps = sourceDataRates;
+        this.sourcePacketTravelTimeToGateway = sourcePacketTimeGateway;
+        this.sourceModel = sourceModelName;
+        this.sourcePacketsPerSecond = sourcePacketsPS;
+        this.sourceParetoAlpha = sourceParetoAlphaValue;
     }
 }
