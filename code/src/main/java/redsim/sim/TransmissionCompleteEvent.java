@@ -27,4 +27,12 @@ public class TransmissionCompleteEvent extends Event{
     public String toString() {
         return "TransmissionCompleteEvent, sender=" + sender.getName() +  ", destination=" + packetArrivedEvent.getRecipientOfPacket().getName() + ", " + super.toString();
     }
+
+    public NetworkingDevice getSender() {
+        return sender;
+    }
+
+    public NetworkingDevice getDestination() {
+        return packetArrivedEvent.getRecipientOfPacket();
+    }
 }

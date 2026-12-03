@@ -1,23 +1,21 @@
 package redsim.sim;
 
-import redsim.gateway.Gateway;
-import redsim.traffic.*;
-import redsim.packet.*;
-import redsim.packet.Packet.PacketType;
-import redsim.queue.DropTailAlgorithm;
-import redsim.traffic.TrafficSource;
-import redsim.sim.*;
-
 import java.util.PriorityQueue;
-import java.util.ArrayList;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import redsim.gateway.Gateway;
+import redsim.packet.Packet;
+import redsim.packet.Packet.PacketType;
+import redsim.queue.DropTailAlgorithm;
+import redsim.traffic.Sink;
+import redsim.traffic.TrafficSource;
 
 public class SimTest {
 
@@ -78,9 +76,9 @@ public class SimTest {
     }
 
     @Test 
-    @DisplayName("Event Scheduler Test 1")
+    @DisplayName("Full Source to Sink Event Simulation Test")
     public void testScheduling1() {
-        System.out.println("TestScheduling1");
+        System.out.println("Source-Sink Simulation Test");
         int randomSeed = 42;
         double endTimeStamp = 2000.0;
         int queueSize = 20; // Example size
@@ -100,7 +98,7 @@ public class SimTest {
         Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);
         gateway.setSink(sink);
 
-        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway, 0);
+        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, sourcePacketTravelTimeToGateway, 1);
         source1.setSeed(master.nextLong());
         source1.setDestiniation(sink);
 
@@ -109,16 +107,78 @@ public class SimTest {
         sim.StartSimulation();
 
         System.out.println("Past Queue");
-        for (Event e : sim.getPastEvents()) {
-            System.out.println(e.toString());
+        for (int i = 0; i < sim.getPastEvents().size(); i++) {
+            System.out.println(i + 1 + ": " + sim.getPastEvents().get(i).toString());
         }
 
         System.out.println("Current Queue");
-        for (Event e : sim.GetQueue()) {
-            System.out.println(e.toString());
+        for (int i = 0; i < sim.GetQueue().size(); i++) {
+            System.out.println(i + 1 + ": " + sim.GetQueue().poll().toString());
+        }
+        // Dummy
+        // assertEquals(true, true);
+
+        var pastEvents = sim.getPastEvents();
+
+        double[] correctActivationTimes = new double[] {
+            0.0,                // Start at 0
+            0.08,               // 0.08 ms to download 1000 byte to 100 Mbps link
+            4.08,               // 4 ms for prop delay source-gateway
+            4.257777777777778,  // ((1000 byte * 8 bits/byte ) * 1000 seconds ) / 45e6 bps = 0.177777777778 milliseconds download 
+            6.257777777777778,  // 2 ms for prop delay gateway-sink
+            8.08,               // 4 ms for prop delay gateway-source (ACK for initial packet)
+            8.257777777777779,  // 2 ms for prop delay sink-gateway (ACK)
+            1000.0              // 1000 ms = 1 second ACK timeout from TCP
+        };
+
+        assertEquals(correctActivationTimes.length, pastEvents.size());
+
+        for (int i = 0; i < correctActivationTimes.length; i++) {
+            assertEquals(correctActivationTimes[i], pastEvents.get(i).GetActivationTime(),  1e-8);
         }
 
-        // Dummy
-        assertEquals(true, true);
+        assertTrue(pastEvents.get(0) instanceof SourceGetsNewPacketEvent);
+        assertTrue(pastEvents.get(1) instanceof TransmissionCompleteEvent);
+        assertTrue(pastEvents.get(2) instanceof PacketArrivedEvent);
+        assertTrue(pastEvents.get(3) instanceof TransmissionCompleteEvent);
+        assertTrue(pastEvents.get(4) instanceof PacketArrivedEvent);
+        assertTrue(pastEvents.get(5) instanceof PacketArrivedEvent);
+        assertTrue(pastEvents.get(6) instanceof PacketArrivedEvent);
+        assertTrue(pastEvents.get(7) instanceof AckTimeoutEvent);
+
+        var event1 = (SourceGetsNewPacketEvent) pastEvents.get(0);
+        TransmissionCompleteEvent event2 = (TransmissionCompleteEvent) pastEvents.get(1);
+        PacketArrivedEvent event3 = (PacketArrivedEvent) pastEvents.get(2);
+        TransmissionCompleteEvent event4 = (TransmissionCompleteEvent) pastEvents.get(3);
+        PacketArrivedEvent event5 = (PacketArrivedEvent) pastEvents.get(4);
+        PacketArrivedEvent event6 = (PacketArrivedEvent) pastEvents.get(5);
+        PacketArrivedEvent event7 = (PacketArrivedEvent) pastEvents.get(6);
+        AckTimeoutEvent event8 = (AckTimeoutEvent) pastEvents.get(7);
+
+        assertEquals(source1, event1.getSource());
+
+        assertEquals(source1, event2.getSender());
+        assertEquals(gateway, event2.getDestination());
+
+        assertEquals(PacketType.DATA, event3.getPacket().getPacketType());
+        assertEquals(gateway, event3.getRecipientOfPacket());
+        
+        assertEquals(gateway, event4.getSender());
+        assertEquals(sink, event4.getDestination());
+
+        assertEquals(PacketType.DATA, event5.getPacket().getPacketType());
+        assertEquals(sink, event5.getRecipientOfPacket());
+
+        assertEquals(PacketType.ACK, event6.getPacket().getPacketType());
+        assertEquals(source1, event6.getRecipientOfPacket());
+
+        assertEquals(PacketType.ACK, event7.getPacket().getPacketType());
+        assertEquals(gateway, event7.getRecipientOfPacket());
+
+        assertEquals(0, event8.getPacketId());
+        assertEquals(source1, event8.getDevice());
+
+
+        System.out.println();
     }
 }
