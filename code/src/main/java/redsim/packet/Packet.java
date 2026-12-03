@@ -89,4 +89,9 @@ public class Packet {
     public int getReceivedPacketID() {
         return ackOtherPacketID;
     }
+
+    @Override 
+    public String toString() {
+        return "Packet: sender=" + sender.getName() + ", destination=" + destination.getName() + ", ackOtherPacketID=" + ackOtherPacketID + ", timestamp=" + timestamp;
+    }
 }

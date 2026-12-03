@@ -75,6 +75,50 @@ public class SimTest {
         );
     }
 
+    @Test
+    @DisplayName("Single Event Activation Time Test")
+    public void testActvationTime() {
+        // System.out.println("Single Event Activation Time Test");
+        int randomSeed = 42;
+        double endTimeStamp = 2000.0;
+        int queueSize = 20; // Example size
+
+        // All numbers gotten from paper figure 4 for simplicity
+        int gatewaySinkDataRateInbps = 45000000; // 45 Mbps
+        int gatewaySinkPacketTravelTime = 2; // 2 ms
+
+        int sourceChannelDataRateInbps = 100000000; // 100 Mbps
+        double sourcePacketTravelTimeToGateway = 4.0; // 4ms (use source 2 time)
+
+        Random master = new Random(randomSeed);
+        DropTailAlgorithm queue = new DropTailAlgorithm(queueSize);
+        DiscreteEventSimulator sim = new DiscreteEventSimulator(endTimeStamp, new PriorityQueue<Event>());
+        sim.setTestMode();
+
+        Gateway gateway = new Gateway(sim, null, queue, gatewaySinkDataRateInbps, gatewaySinkPacketTravelTime);
+        Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);
+        gateway.setSink(sink);
+
+        TrafficSource source1 = new TrafficSource("Source1", sim, gateway, sourceChannelDataRateInbps, (int) sourcePacketTravelTimeToGateway, 1);
+        source1.setSeed(master.nextLong());
+        source1.setDestiniation(sink);
+
+        double expected_execution_time = 32.62;
+        sim.GetQueue().add(new SourceGetsNewPacketEvent(expected_execution_time, null, null));
+
+        // This WILL error but all we care about is that the
+        try {
+            sim.StartSimulation();
+        } 
+        catch (Exception e) {
+
+        }
+
+        double actualActivationTime = sim.getPastEvents().get(0).GetActivationTime();
+
+        assertEquals(expected_execution_time, actualActivationTime, "Assertion for expected activation time = actual activation time");
+    }
+
     @Test 
     @DisplayName("Full Source to Sink Event Simulation Test")
     public void testScheduling1() {
@@ -93,6 +137,7 @@ public class SimTest {
         Random master = new Random(randomSeed);
         DropTailAlgorithm queue = new DropTailAlgorithm(queueSize);
         DiscreteEventSimulator sim = new DiscreteEventSimulator(endTimeStamp, new PriorityQueue<Event>());
+        sim.setTestMode();
 
         Gateway gateway = new Gateway(sim, null, queue, gatewaySinkDataRateInbps, gatewaySinkPacketTravelTime);
         Sink sink = new Sink(sim, gateway, gatewaySinkPacketTravelTime);

@@ -25,7 +25,11 @@ public class DiscreteEventSimulator {
 
     // This should naturally order the events by activationTime but needs to be tested
     private PriorityQueue<Event> eventQueue;
+    
+    // When testing, save the past events and an activation timestamp per activated event on the time that it is activated
+    private boolean testMode = false;
     private ArrayList<Event> pastEvents;
+    private ArrayList<Double> activationTimestamps;
 
     /***
      * 
@@ -38,6 +42,7 @@ public class DiscreteEventSimulator {
         this.eventQueue = startingEvents;
 
         this.pastEvents = new ArrayList<Event>();
+        this.activationTimestamps = new ArrayList<Double>(); 
     }
 
     // Get current simulation time millisecond
@@ -48,6 +53,11 @@ public class DiscreteEventSimulator {
     // Need to actually learn how priority queue works
     public void ScheduleEvent(Event e) {
         eventQueue.add(e);
+    }
+
+    // Tells the DiscreteEventSimulator to save past events and their execution times
+    public void setTestMode() {
+        testMode = true;
     }
 
     public void StartSimulation() {
@@ -61,7 +71,11 @@ public class DiscreteEventSimulator {
             // the activation time of that event
             Event currentEvent = eventQueue.poll();
             currentMillisecond = currentEvent.GetActivationTime();
-            pastEvents.add(currentEvent);
+
+            if (testMode) {
+                pastEvents.add(currentEvent);
+                activationTimestamps.add(currentMillisecond);
+            }
 
             //Activate the event's trigger
             currentEvent.OnActivated();
