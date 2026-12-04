@@ -67,7 +67,7 @@ public final class RedAlgorithm extends Queue{
      * @param minTh                    minimum threshold for avg, in packets
      * @param maxTh                    maximum threshold for avg, in packets, greater than minTh
      * @param maxP                     maximum value of pb, in (0, 1]
-     * @param typicalTransmissionTime  s, the transmission time of a typical packet, in seconds
+     * @param typicalTransmissionTime  the transmission time of a typical packet, in ms
      * @param random                   seeded generator used for the "with probability pa" test
      */
     public RedAlgorithm(int qSize, double wq, double minTh, double maxTh, double maxP,
@@ -123,7 +123,7 @@ public final class RedAlgorithm extends Queue{
      * Runs Figure 2's per-arrival steps: updates avg, then decides whether to mark the packet.
      *
      * @param q    instantaneous queue size seen by the arriving packet, before it is enqueued
-     * @param time current simulated time, in seconds
+     * @param time current simulated time, in ms
      */
     public Decision decide(int q, double time) {
         updateAverage(q, time);
@@ -179,6 +179,7 @@ public final class RedAlgorithm extends Queue{
     //GETTERS
 
     /** Current average queue size, as computed at the most recent arrival. */
+    @Override 
     public double average() {
         return avg;
     }
