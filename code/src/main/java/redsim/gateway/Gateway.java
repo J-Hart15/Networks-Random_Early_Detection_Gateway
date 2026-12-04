@@ -1,10 +1,12 @@
 package redsim.gateway;
 
+import java.util.ArrayDeque;
+
 import redsim.NetworkingDevice.*;
 import redsim.sim.DiscreteEventSimulator;
 import redsim.sim.PacketArrivedEvent;
 import redsim.sim.TransmissionCompleteEvent;
-import redsim.traffic.TrafficSource;
+import redsim.stats.*;
 import redsim.packet.*;
 import redsim.packet.Packet.PacketType;
 import redsim.queue.*;
@@ -18,13 +20,19 @@ public class Gateway implements NetworkingDevice {
     private boolean busyLink = false;
 
     // t_prop for source and sink
-    private int packetTravelTimeToSinkInMS; 
+    private double packetTravelTimeToSinkInMS; 
     private int channelDataRateToSinkInbps;
 
     // Human readable name for getName
     private String name = "Gateway";
 
-    public Gateway(DiscreteEventSimulator eventSimulator, Sink sink, Queue queue, int channelDataRateToSinkInbps, int packetTravelTimeToSinkInMS) {
+    private CsvTraceWriter trace;
+    private FlowStats stats;
+
+    // Admit time (ms) of each packet in the queue, in the same FIFO order as the queue
+    private final ArrayDeque<Double> admitTimes = new ArrayDeque<>();
+
+    public Gateway(DiscreteEventSimulator eventSimulator, Sink sink, Queue queue, int channelDataRateToSinkInbps, double packetTravelTimeToSinkInMS) {
         this.eventSimulator = eventSimulator;
         this.sink = sink;
         this.queue = queue;
@@ -51,31 +59,55 @@ public class Gateway implements NetworkingDevice {
             else:
                 do nothing (don't send ACK)
     */
+    @Override 
     public void ReceivePacket(Packet packet) {
-        if (packet.getPacketType() == PacketType.ACK && !this.busyLink) {
-            Packet nextPacket = queue.popPacket(eventSimulator.now());
-
-            if (nextPacket != null) {
-                SendPacket(nextPacket);
+       if (packet.getPacketType() == PacketType.ACK) {
+            if (!busyLink) { 
+                Packet next = popNext(); 
+                if (next != null) SendPacket(next); 
             }
+            return;
         }
         else {
-            // Divide by 1000 because onPacketArrival for RedAlgorithm calls decide which expects time in seconds
-            Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now() / 1000);
+            //ALL vars use ms now
+            int queueLen = queue.queueSize();
+            int sourceID = ((TrafficSource) packet.getSender()).getSourceID();
+
+            Queue.Decision decision = queue.onPacketArrival(packet, eventSimulator.now());
+
+            if (trace != null) trace.logArrival(eventSimulator.now(), packet.getID(), sourceID, queueLen, queue.average(), decision.name(), "ARRIVAL");
 
             if (decision == Queue.Decision.ADMIT) {
+                admitTimes.add(eventSimulator.now());
                 Packet ack = packet.generateACKForThisPacket(this, packet.getSender(), eventSimulator.now());
                 SendPacket(ack);
 
                 if (!busyLink) {
-                    Packet nextPacket = queue.popPacket(eventSimulator.now());
-
+                    Packet nextPacket = popNext();
                     if (nextPacket != null) {
                         SendPacket(nextPacket);
                     }
                 }
             }
+            else {
+                if (stats != null) stats.recordDrop(eventSimulator.now(), sourceID , decision.name());
+            }
         }
+    }
+
+    private Packet popNext(){
+        Packet packet = queue.popPacket(eventSimulator.now());
+        if (packet == null) return null;
+
+        int queueLen = queue.queueSize();
+        int sourceID = ((TrafficSource) packet.getSender()).getSourceID();
+
+        double delayMs = eventSimulator.now() - admitTimes.poll();
+        
+        if (trace != null) trace.logDeparture(eventSimulator.now(), packet.getID(), sourceID, queueLen, queue.average(), delayMs, "DEPARTURE");
+        if (stats != null) stats.recordDeparture(sourceID, delayMs);
+
+        return packet;
     }
 
     /*
@@ -132,10 +164,10 @@ public class Gateway implements NetworkingDevice {
     public void OnTransmissionComplete(int packetId) {
         busyLink = false;
 
-        Packet nextPacket = queue.popPacket(eventSimulator.now());
+        Packet nextPacket = popNext();
 
         if (nextPacket != null) {
-            busyLink = true;
+            //busyLink = true;
             SendPacket(nextPacket);
         }
     }
@@ -146,6 +178,14 @@ public class Gateway implements NetworkingDevice {
 
     public String getName() {
         return name;
+    }
+
+    public void setTrace(CsvTraceWriter trace){
+        this.trace = trace;
+    }
+
+    public void setStats(FlowStats stats){
+        this.stats = stats;
     }
 
     /** 

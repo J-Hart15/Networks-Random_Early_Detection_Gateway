@@ -158,6 +158,9 @@ public class TrafficSource implements NetworkingDevice {
     // 60s timeout allowed
     private static final double MAX_RetransmissionTimeout = 60_000;
 
+    // Receiver window (packets): caps congestionWindow so fast-recovery inflation cannot grow without bound
+    private double maxWindow = 64.0;
+
     private int timerSeq = -1;
 
     private double timerDeadline = -1;
@@ -236,6 +239,11 @@ public class TrafficSource implements NetworkingDevice {
     // Own stream, same seed gives same traffic
     public void setSeed(long seed){
         this.random = new Random(seed);
+    }
+
+    // Receiver window cap, in packets
+    public void setMaxWindow(int maxWindow){
+        this.maxWindow = maxWindow;
     }
 
 
@@ -333,6 +341,7 @@ public class TrafficSource implements NetworkingDevice {
                 congestionWindow += 1;
             }
         }
+        congestionWindow = Math.min(congestionWindow, maxWindow);
         trySendWithinWindow();
     }
 
@@ -372,7 +381,6 @@ public class TrafficSource implements NetworkingDevice {
         inFastRecovery = false;
         retransmissionTimeout = Math.min(retransmissionTimeout * 2, MAX_RetransmissionTimeout);
 
-        ackedAboveBase.clear();
         nextSeq = base;
         timerSeq = -1;
         trySendWithinWindow();

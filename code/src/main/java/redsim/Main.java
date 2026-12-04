@@ -69,6 +69,8 @@ public class Main {
 
             //We have to have Gateway have a null sink initially because Gateway needs to exist for Sink to be made too
             gateway.setSink(sink);
+            gateway.setTrace(trace);
+            gateway.setStats(stats);
 
             //6. Sources
             TrafficSource[] sources = new TrafficSource[cfg.sourceCount];
@@ -78,6 +80,7 @@ public class Main {
 
                 source.setTrace(trace);
                 source.setSeed(sourceSeeds[i]);
+                source.setMaxWindow(cfg.maxWindow);
                 source.setDestiniation(sink);
                 if (cfg.sourceModel[i].equalsIgnoreCase("PARETO"))
                     source.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);

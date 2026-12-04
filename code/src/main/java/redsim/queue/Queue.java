@@ -27,10 +27,15 @@ public abstract class Queue {
         this.qBack = 0;
     }
 
+    /** Average queue size for the trace; Drop Tail keeps none, so it reports the instantaneous size. RED overrides this. */
+    public double average() {
+        return queueSize();
+    }
+
     /**
      * 
      * @param p Packet
-     * @param time current simulated time, in seconds
+     * @param time current simulated time, in ms
      * @return Packet Decision Decision
      * @see redsim.queue.Queue.Decision
      */
