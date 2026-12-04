@@ -11,7 +11,7 @@ import java.util.random.RandomGeneratorFactory;
  * @param minTh                    minimum threshold for avg, in packets
  * @param maxTh                    maximum threshold for avg, in packets, greater than minTh
  * @param maxP                     maximum value of pb, in (0, 1]
- * @param typicalTransmissionTime  s, the transmission time of a typical packet, in seconds
+ * @param typicalTransmissionTime  the transmission time of a typical packet, in ms
  */
 public class ConfigFile {
     // Main: run setup
@@ -40,11 +40,10 @@ public class ConfigFile {
     public final double maxTh;
     public final double maxP;
     public final RandomGenerator random;
-    public final double typicalTransmissionTime;  // seconds, derived: packetSizeBytes * 8 / linkBps
-    public final int linkBps; // approximation for the rate across transmission medium
+    public final double typicalTransmissionTime;  // ms, derived: packetSizeBytes * 8 * 1000 / sinkGatewayDataRateInbps
 
     // Sink
-    public final int sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
+    public final Double sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
 
     // TODO: init values for arrays
     // TrafficSource (index i = flow id)
@@ -67,7 +66,6 @@ public class ConfigFile {
         double maxTh = 0.0;
         double maxP = 0.0;
         double typicalTransmissionTime = 0.0;
-        int linkBps = 8;
         RandomGenerator random;
         long seed = 42;
         int sourceCount = 2;
@@ -78,7 +76,7 @@ public class ConfigFile {
         int simDuration = 60;
         boolean demoRun = true;
         int qBufferSize = 32;
-        int sinkGatewayPropDelay = 30;
+        double sinkGatewayPropDelay = 30.0;
         int packetSizeBytes = 8;
         int sinkGatewayDataRateInbps = 16;
 
@@ -92,7 +90,6 @@ public class ConfigFile {
             maxTh = Double.parseDouble(loadProps.getProperty("maxTh"));
             maxP = Double.parseDouble(loadProps.getProperty("maxP"));
             seed = Long.parseLong(loadProps.getProperty("seed"));
-            linkBps = Integer.parseInt(loadProps.getProperty("linkBps"));
             sourceCount = Integer.parseInt(loadProps.getProperty("sourceCount"));
             outputDir = loadProps.getProperty("outputDir");
             traceFile = loadProps.getProperty("traceFile");
@@ -101,7 +98,7 @@ public class ConfigFile {
             simDuration = Integer.parseInt(loadProps.getProperty("simDuration"));
             demoRun = Boolean.parseBoolean(loadProps.getProperty("demoRun"));
             qBufferSize = Integer.parseInt(loadProps.getProperty("qBufferSize"));
-            sinkGatewayPropDelay = Integer.parseInt(loadProps.getProperty("sinkGatewayPropDelay"));
+            sinkGatewayPropDelay = Double.parseDouble(loadProps.getProperty("sinkGatewayPropDelay"));
             sinkGatewayDataRateInbps = Integer.parseInt(loadProps.getProperty("sinkGatewayDataRateInbps"));
             packetSizeBytes = Integer.parseInt(loadProps.getProperty("packetSizeBytes"));
             
@@ -126,9 +123,6 @@ public class ConfigFile {
                 }
                 if (arg.startsWith("--seed=")) {
                     seed = Long.parseLong(arg.substring(7));
-                }
-                if (arg.startsWith("--linkBps=")) {
-                    linkBps = Integer.parseInt(arg.substring(10));
                 }
                 if (arg.startsWith("--sourceCount=")) {
                     sourceCount = Integer.parseInt(arg.substring(14));
@@ -155,7 +149,7 @@ public class ConfigFile {
                     qBufferSize = Integer.parseInt(arg.substring(14));
                 }
                 if (arg.startsWith("--sinkGatewayPropDelay=")) {
-                    sinkGatewayPropDelay = Integer.parseInt(arg.substring(23));
+                    sinkGatewayPropDelay = Double.parseDouble(arg.substring(23));
                 }
                 if (arg.startsWith("--sinkGatewayDataRateInbps=")) {
                     sinkGatewayDataRateInbps = Integer.parseInt(arg.substring(27));
@@ -177,8 +171,7 @@ public class ConfigFile {
         this.minTh = minTh;
         this.maxTh = maxTh;
         this.maxP = maxP;
-        this.linkBps = linkBps;
-        this.typicalTransmissionTime = packetSizeBytes * 8.0 / (double) linkBps;
+        this.typicalTransmissionTime = packetSizeBytes * 8.0 * 1000/ (double) sinkGatewayDataRateInbps;
         this.random = random;
         this.seed = seed;
         this.sourceCount = sourceCount;
