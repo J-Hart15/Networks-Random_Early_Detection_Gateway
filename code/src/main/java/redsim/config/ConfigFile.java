@@ -43,7 +43,7 @@ public class ConfigFile {
     public final double typicalTransmissionTime;  // ms, derived: packetSizeBytes * 8 * 1000 / sinkGatewayDataRateInbps
 
     // Sink
-    public final Double sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
+    public final double sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
 
     // TODO: init values for arrays
     // TrafficSource (index i = flow id)
@@ -55,7 +55,8 @@ public class ConfigFile {
     public final double[] sourcePacketsPerSecond;        // both traffic setters
     public final double[] sourceParetoAlpha;             // paretoTraffic only; 0 for Poisson
     public final int packetSizeBytes;                    // both traffic setters (also feeds typicalTransmissionTime)
-    
+    public final int maxWindow;                          // packets, receiver window cap on each source's congestion window
+
     // for main
     public final int sinkGatewayDataRateInbps;
 
@@ -79,6 +80,7 @@ public class ConfigFile {
         double sinkGatewayPropDelay = 30.0;
         int packetSizeBytes = 8;
         int sinkGatewayDataRateInbps = 16;
+        int maxWindow = 64;
 
         // get properties from file
         Properties loadProps = new Properties();
@@ -101,6 +103,7 @@ public class ConfigFile {
             sinkGatewayPropDelay = Double.parseDouble(loadProps.getProperty("sinkGatewayPropDelay"));
             sinkGatewayDataRateInbps = Integer.parseInt(loadProps.getProperty("sinkGatewayDataRateInbps"));
             packetSizeBytes = Integer.parseInt(loadProps.getProperty("packetSizeBytes"));
+            maxWindow = Integer.parseInt(loadProps.getProperty("maxWindow", String.valueOf(maxWindow)));
             
         } catch (IOException e) {
             e.printStackTrace();
@@ -157,6 +160,9 @@ public class ConfigFile {
                 if (arg.startsWith("--packetSizeBytes=")) {
                     packetSizeBytes = Integer.parseInt(arg.substring(18));
                 }
+                if (arg.startsWith("--maxWindow=")) {
+                    maxWindow = Integer.parseInt(arg.substring(12));
+                }
             }
         } 
         if (outputDir == null || outputDir.isBlank()) outputDir = "results";
@@ -184,6 +190,7 @@ public class ConfigFile {
         this.qBufferSize = qBufferSize;
         this.sinkGatewayPropDelay = sinkGatewayPropDelay;
         this.packetSizeBytes = packetSizeBytes;
+        this.maxWindow = maxWindow;
         this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
 
         // Make the arrays

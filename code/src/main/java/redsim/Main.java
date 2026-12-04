@@ -80,6 +80,7 @@ public class Main {
 
                 source.setTrace(trace);
                 source.setSeed(sourceSeeds[i]);
+                source.setMaxWindow(cfg.maxWindow);
                 source.setDestiniation(sink);
                 if (cfg.sourceModel[i].equalsIgnoreCase("PARETO"))
                     source.paretoTraffic(cfg.sourceParetoAlpha[i], cfg.sourcePacketsPerSecond[i], cfg.packetSizeBytes);
