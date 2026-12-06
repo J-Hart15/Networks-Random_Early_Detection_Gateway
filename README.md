@@ -15,10 +15,12 @@ mvn clean test
 ```bash
 cd code
 mvn clean package
-java -jar target/redsim.jar --config configs/ --queue.type=RedAlgorithm
+java -jar target/redsim.jar --config=configs/base.properties --queueType=RedAlgorithm
 ```
 
-Reproduce every dataset in the report: `code/scripts/run_experiments.sh`. Live demo: `code/scripts/demo.sh`.
+Any config value can be overridden with `--key=value` (e.g. `--wq=0.005`, `--sourceRate.0=3000`).
+
+Reproduce every dataset in the report: `bash scripts/run_all_experiments.sh` (or pass one config, e.g. `bash scripts/run_all_experiments.sh configs/exp2-red.properties`). Live demo: `bash scripts/demo.sh`. Run both from `code/` with Git Bash, WSL, macOS or Linux.
 
 ## Example Flow between One Source and Gateway assuming 8ms time to transmit packet and 1ms for packet to reach the Gateway
 
@@ -48,7 +50,7 @@ code/
     stats/                     CSV traces, per-flow stats, Jain Fairness Index
   src/test/java/redsim/        JUnit 5 tests, mirroring the main packages
   configs/                     One .properties file per experiment, plus base and demo
-  scripts/                     run_experiments.sh, demo.sh, plot_results.py
+  scripts/                     run_all_experiments.sh, demo.sh
   results/                     Generated CSVs (git-ignored)
 docs/report/, docs/slides/     Report and slide deck (PDF)
 ```
