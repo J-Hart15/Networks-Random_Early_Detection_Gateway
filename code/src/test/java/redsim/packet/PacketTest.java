@@ -2,6 +2,7 @@ package redsim.packet;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -25,10 +26,12 @@ public class PacketTest {
         Sink sink = new Sink(null, gateway, 0);
         gateway.setSink(sink);
 
-        // Create 3 packets to advance the global packet ID so that the test packet has ID of 3
+        // Create some packets to advance the global packet ID so that the test packet has an ID that is not 0
         new Packet(null, null, 0, 0, PacketType.DATA, 0);
         new Packet(null, null, 0, 0, PacketType.DATA, 0);
-        new Packet(null, null, 0, 0, PacketType.DATA, 0);
+        // For the last packet, we get its packet ID to know what the next packet ID should be.
+        // We have to do this because sometimes other tests may run before this test, incrementing the global packet ID
+        int expectedPacketID = new Packet(null, null, 0, 0, PacketType.DATA, 0).getID() + 1;
 
         // Source sends this packet to gateway (using PacketArrivedEvent) with final destination of sink
         // The ACK for this packet should be from the Gateway to the Source with timestamp of when it would be activated and ACK ID of the first packet (0)
@@ -41,7 +44,7 @@ public class PacketTest {
         assertEquals(gateway, ack.getSender());
         assertEquals(source, ack.getDestination());
         assertEquals(4.0, ack.getCreationTimestamp());
-        assertEquals(3, ack.getReceivedPacketID());
+        assertEquals(expectedPacketID, ack.getReceivedPacketID());
 
         System.out.println();
     }
