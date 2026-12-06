@@ -102,6 +102,14 @@ public class Main {
             System.exit(1);
         }
 
+        try {
+            new PlotTrace(outDir.resolve(cfg.traceFile), cfg.queueType)
+                    .createPlots(outDir.resolve("queue.png"), 0, cfg.simDuration, cfg.qBufferSize);
+        } catch (IOException e) {
+            System.err.println("warning: plotting failed: " + e.getMessage());
+        }
+
+
         //9. Demo: replay the finished trace (after try-with-resources has closed and flushed it)
         if (cfg.demoRun) CsvTraceWriter.replay(outDir.resolve(cfg.traceFile), cfg.simDuration);
     }
