@@ -31,14 +31,15 @@ public class CsvTraceWriter implements AutoCloseable {
 
     public static void replay(Path filePath, double simDuration) {
         try (BufferedReader br = new BufferedReader(new FileReader(filePath.toFile()))) {
-            br.readLine(); //SKip Header
             String line;
+            line = br.readLine();
+            System.out.println(line);  
             while ((line = br.readLine()) != null) {
                 String[] values = line.split(",");
                 double timeMs = Double.parseDouble(values[0]);
                 if (timeMs > simDuration) break;
                 System.out.println(line);
-                Thread.sleep(2);                      // small delay so it's readable
+                Thread.sleep(10);                      // small delay so it's readable
             }
         } catch (IOException e) {
             e.printStackTrace();

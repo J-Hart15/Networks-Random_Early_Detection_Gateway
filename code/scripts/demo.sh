@@ -3,7 +3,7 @@
 # Run from anywhere: bash scripts/demo.sh
 set -e
 cd "$(dirname "$0")/.."
-mvn -q clean package               # builds target/redsim.jar and runs the tests
+#mvn -q clean package               # builds target/redsim.jar and runs the tests
 
 pause() { read -rp $'\n-- press Enter to continue --\n'; }
 
