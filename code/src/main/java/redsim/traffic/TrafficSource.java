@@ -314,13 +314,13 @@ public class TrafficSource implements NetworkingDevice {
             if (inFastRecovery){
                 if (base > recoverySeq){
                     inFastRecovery = false;
-                    congestionWindow = slowStartThreshold;
+                    congestionWindow = Math.min(slowStartThreshold, networkSize()+1);
                 } else {
                     retransmit(base);
                     congestionWindow = Math.max(congestionWindow - newlyAcked + 1, 1.0);
                 }
             } else if (congestionWindow < slowStartThreshold){
-                congestionWindow += newlyAcked;
+                congestionWindow += 1; // at most +1 per ACK, else a big cumulative jump bursts the whole window
             } else {
                 congestionWindow += (double) newlyAcked / congestionWindow;
             }
