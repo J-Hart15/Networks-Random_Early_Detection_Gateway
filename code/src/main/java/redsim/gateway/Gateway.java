@@ -1,6 +1,8 @@
 package redsim.gateway;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 
 import redsim.NetworkingDevice.*;
 import redsim.sim.DiscreteEventSimulator;
@@ -32,6 +34,9 @@ public class Gateway implements NetworkingDevice {
     // Admit time (ms) of each packet in the queue, in the same FIFO order as the queue
     private final ArrayDeque<Double> admitTimes = new ArrayDeque<>();
 
+    // Data packet ID -> its source, so the sink's ACK can be forwarded back to the right source
+    private final Map<Integer, NetworkingDevice> ackReturnTo = new HashMap<>();
+
     public Gateway(DiscreteEventSimulator eventSimulator, Sink sink, Queue queue, int channelDataRateToSinkInbps, double packetTravelTimeToSinkInMS) {
         this.eventSimulator = eventSimulator;
         this.sink = sink;
@@ -61,11 +66,11 @@ public class Gateway implements NetworkingDevice {
     */
     @Override 
     public void ReceivePacket(Packet packet) {
-       if (packet.getPacketType() == PacketType.ACK) {
-            if (!busyLink) { 
-                Packet next = popNext(); 
-                if (next != null) SendPacket(next); 
-            }
+        if (packet.getPacketType() == PacketType.ACK) {
+            // ACK from the sink: forward it to the source that sent the data packet
+            NetworkingDevice source = ackReturnTo.remove(packet.getReceivedPacketID());
+            if (source != null)
+                SendPacket(new Packet(this, source, 0, eventSimulator.now(), PacketType.ACK, packet.getReceivedPacketID()));
             return;
         }
         else {
@@ -79,8 +84,7 @@ public class Gateway implements NetworkingDevice {
 
             if (decision == Queue.Decision.ADMIT) {
                 admitTimes.add(eventSimulator.now());
-                Packet ack = packet.generateACKForThisPacket(this, packet.getSender(), eventSimulator.now());
-                SendPacket(ack);
+                ackReturnTo.put(packet.getID(), packet.getSender());
 
                 if (!busyLink) {
                     Packet nextPacket = popNext();
