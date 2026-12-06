@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="GQ7D9mU6AJJndGLevh6b">
+    <mxGraphModel dx="1194" dy="633" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-17" parent="1" style="html=1;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="500" width="770" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-1" parent="1" style="html=1;whiteSpace=wrap;fontSize=14;" value="&lt;div&gt;&lt;b&gt;PriorityQueue&amp;lt;Event&amp;gt;&lt;/b&gt;&lt;/div&gt;&lt;div&gt;[Sorted by Lowest Activation Time First&amp;nbsp;&lt;/div&gt;&lt;div&gt;via Event.compareTo]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="255" x="52.5" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-8" edge="1" parent="1" source="7SOt0Q5uTbaAs3bS7NU8-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="7SOt0Q5uTbaAs3bS7NU8-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-9" connectable="0" parent="7SOt0Q5uTbaAs3bS7NU8-8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;" value="&lt;div&gt;Simulator Calls&amp;nbsp;&lt;/div&gt;&lt;div&gt;event.OnActivated()&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0333" y="1" as="geometry">
+            <mxPoint x="-71" y="2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-3" parent="1" style="html=1;whiteSpace=wrap;fontSize=14;" value="&lt;div&gt;&lt;b&gt;Current Event&lt;/b&gt;&lt;/div&gt;&lt;div&gt;-activation Time&lt;/div&gt;&lt;div&gt;- OnActivated() overridden event trigger method&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="290" x="475" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-10" edge="1" parent="1" source="7SOt0Q5uTbaAs3bS7NU8-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1.007;entryY=0.54;entryDx=0;entryDy=0;entryPerimeter=0;" target="7SOt0Q5uTbaAs3bS7NU8-5">
+          <mxGeometry relative="1" x="0.0115" as="geometry">
+            <mxPoint x="320" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-11" connectable="0" parent="7SOt0Q5uTbaAs3bS7NU8-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;" value="&lt;div&gt;Performs Action&lt;/div&gt;&lt;div&gt;that Creates&lt;/div&gt;&lt;div&gt;Follow-Up Events&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.2278" y="5" as="geometry">
+            <mxPoint x="15" y="-35" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-4" parent="1" style="html=1;whiteSpace=wrap;fontSize=14;" value="&lt;div&gt;&lt;b&gt;Handler on Device&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;b&gt;(TrafficSource | Gateway | Sink)&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="226.67" x="506.67" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-12" edge="1" parent="1" source="7SOt0Q5uTbaAs3bS7NU8-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="7SOt0Q5uTbaAs3bS7NU8-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-13" connectable="0" parent="7SOt0Q5uTbaAs3bS7NU8-12" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;" value="&lt;div&gt;Device Schedules&amp;nbsp;&lt;/div&gt;&lt;div&gt;New Event with&amp;nbsp;&lt;/div&gt;&lt;div&gt;EventSimulator&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0343" y="-1" as="geometry">
+            <mxPoint x="69" y="2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-5" parent="1" style="html=1;whiteSpace=wrap;fontSize=14;" value="&lt;div&gt;&lt;b&gt;New Event of Event Subclass:&amp;nbsp;&lt;/b&gt;&lt;/div&gt;&lt;div&gt;- AckTimeoutEvent&lt;/div&gt;&lt;div&gt;- PacketArrivedEvent&lt;/div&gt;&lt;div&gt;- SourceGetsNewPacketEvent&lt;/div&gt;&lt;div&gt;- TransmissionCompleteEvent&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="270" x="45" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-6" edge="1" parent="1" source="7SOt0Q5uTbaAs3bS7NU8-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="7SOt0Q5uTbaAs3bS7NU8-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-7" connectable="0" parent="7SOt0Q5uTbaAs3bS7NU8-6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;" value="&lt;div&gt;eventQueue.poll()&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;currentMillisecond =&amp;nbsp;&lt;/div&gt;&lt;div&gt;event.GetActivationTime()&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0675" y="-3" as="geometry">
+            <mxPoint x="5" y="-43" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7SOt0Q5uTbaAs3bS7NU8-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Discrete Event Simulator Main Loop&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;(see DiscreteEventSimulator.StartSimulation)&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="390" x="210" y="130" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
