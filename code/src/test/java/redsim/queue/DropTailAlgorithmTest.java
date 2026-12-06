@@ -12,7 +12,7 @@ public class DropTailAlgorithmTest {
 
     @Test
     @DisplayName("Drop Tail admits packets when the queue is empty")
-    void admitsPacketsWhenQueueIsEmpty() {
+    void testDropTailAdmitsWhenEmpty() {
         DropTailAlgorithm queue = new DropTailAlgorithm(20);
 
         for (int i = 0; i < 20; i++) {
@@ -30,7 +30,7 @@ public class DropTailAlgorithmTest {
     */
     @Test
     @DisplayName("Drop Tail rejects packets while the queue is full")
-    void rejectsPacketsWhenQueueIsFull() {
+    void testDropTailQueueFullRejection() {
         int capacity = 20;
         DropTailAlgorithm queue = new DropTailAlgorithm(capacity);
         Packet[] queuedPackets = new Packet[capacity];
