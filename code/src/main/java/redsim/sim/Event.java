@@ -20,10 +20,16 @@ package redsim.sim;
 */
 
 public abstract class Event implements Comparable<Event> {
+    // Global Event ID for deterministic tie breaking (great idea given by the final submission)
+    private static long globalID = 0;
+    private long id;
+
     private double activationTime;
 
     Event(double activationTime) {
         this.activationTime = activationTime;
+        this.id = globalID;
+        globalID += 1;
     }
 
     public abstract void OnActivated();
@@ -34,10 +40,19 @@ public abstract class Event implements Comparable<Event> {
 
     // This should be correct, as compareTo should return negative if this is less than other
     public int compareTo(Event o) {
+
         Double thisActivationTime = Double.valueOf(this.activationTime);
         Double otherActivationTime = Double.valueOf(o.GetActivationTime());
 
-        return thisActivationTime.compareTo(otherActivationTime);
+        int comparisonResult = thisActivationTime.compareTo(otherActivationTime);
+
+        // In case of a tie, sort by ID which is guaranteed not to be a tie
+        if (comparisonResult == 0 ) {
+            return Long.valueOf(id).compareTo(o.id);
+        }
+        else {
+            return comparisonResult;
+        }
     }
 
     @Override 
