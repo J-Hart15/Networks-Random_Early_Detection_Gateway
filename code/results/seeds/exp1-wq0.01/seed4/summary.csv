@@ -1,4 +1,0 @@
-Source_ID,  Sent, Delivered, Retransmissions, Timeouts, Rand_Drops, Forced_Drops, Overflow_Drops, Avg_Queue_Delay(ms), Throughput(pkt/ms), Jain_Index
-        0, 14866,     14761,              76,        0,         22,           54,              0,             0.51204,            1.47610,           
-        1, 27915,     27802,              60,        2,         38,           22,              0,             0.48566,            2.78020,           
-      ALL, 42781,     42563,             136,        2,         60,           76,              0,             0.49481,            4.25630,    0.91418
