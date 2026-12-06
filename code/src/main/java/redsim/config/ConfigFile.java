@@ -76,7 +76,7 @@ public class ConfigFile {
         String queueType = "DropTailAlgorithm";
         int simDuration = 60;
         boolean demoRun = true;
-        int qBufferSize = 32;
+        int qBufferSize = 100;
         double sinkGatewayPropDelay = 30.0;
         int packetSizeBytes = 8;
         int sinkGatewayDataRateInbps = 16;
@@ -163,6 +163,11 @@ public class ConfigFile {
                 if (arg.startsWith("--maxWindow=")) {
                     maxWindow = Integer.parseInt(arg.substring(12));
                 }
+                // Per-source keys, e.g. --sourceModel.2=PARETO, go into the same Properties as the file
+                if (arg.matches("--(sourceModel|sourceRate|paretoAlpha|sourceDelay)\\.\\d+=.*")) {
+                    int eq = arg.indexOf('=');
+                    loadProps.setProperty(arg.substring(2, eq), arg.substring(eq + 1));
+                }
             }
         } 
         if (outputDir == null || outputDir.isBlank()) outputDir = "results";
@@ -195,22 +200,36 @@ public class ConfigFile {
 
         // Make the arrays
         int[] sourceDataRates = new int[this.sourceCount];
-        for (int i = 0; i < sourceCount; i++) sourceDataRates[i] = 100_000_000;
-
         int[] sourcePacketTimeGateway = new int[this.sourceCount];
-        for (int i = 0; i < sourceCount; i++) sourcePacketTimeGateway[i] = (this.random.nextInt(4)) +1;
-
         String[] sourceModelName = new String[this.sourceCount];
-        for (int i = 0; i < this.sourceCount; i++) {
-            sourceModelName[i] = (this.random.nextBoolean()) ? "POISSON" : "PARETO";
-        }
-
         double[] sourcePacketsPS = new double[this.sourceCount];
-        for (int i = 0; i < sourceCount; i++) sourcePacketsPS[i] = 2_000.0 ;
-
         double[] sourceParetoAlphaValue = new double[this.sourceCount];
-        for (int i = 0; i < this.sourceCount; i++) {
-            sourceParetoAlphaValue[i] = (sourceModelName[i].equals("PARETO")) ? 1.5 : 0;
+        
+
+        for (int i = 0; i< this.sourceCount; i++){
+            String randomModel = this.random.nextBoolean() ? "POISSON" : "PARETO";
+            double randomRate = 1_000.0 + this.random.nextInt(3_001);    // 1000-4000 pps
+            double randomAlpha = 1.1 + 0.9 * this.random.nextDouble();   // 1.1-2.0
+            int randomDelay = this.random.nextInt(8) + 1;   // 1-8 ms
+
+            sourceDataRates[i] = 100_000_000;
+
+            String delay = loadProps.getProperty("sourceDelay." + i);
+            sourcePacketTimeGateway[i] = (delay != null && !delay.isBlank()) ? Integer.parseInt(delay.trim()) : randomDelay;
+
+            String modelName = loadProps.getProperty("sourceModel." + i);
+            sourceModelName[i] = ( modelName != null && !modelName.isBlank()) ? modelName.trim().toUpperCase() : randomModel;
+
+            if (!sourceModelName[i].equals("POISSON") && !sourceModelName[i].equals("PARETO")){
+                throw new IllegalArgumentException("sourceModel must be POISSON or PARETO: " + modelName);
+            }
+
+            String sourcePacketRate = loadProps.getProperty("sourceRate." + i);
+            sourcePacketsPS[i] = ( sourcePacketRate != null && !sourcePacketRate.isBlank()) ? Double.parseDouble(sourcePacketRate) : randomRate;
+
+            String pertoAVal = loadProps.getProperty("paretoAlpha." + i);
+            sourceParetoAlphaValue[i] = !sourceModelName[i].equals("PARETO") ? 0 : (pertoAVal != null && !pertoAVal.isBlank()) ? Double.parseDouble(pertoAVal) : randomAlpha;   // 1.1-2.0
+
         }
 
         this.sourceChannelDataRateInbps = sourceDataRates;
