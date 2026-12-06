@@ -36,3 +36,7 @@ done
       }'
   done
 } | tee "$out/seed_summary.csv" | column -t -s,
+
+# Pooled mean / median / p95 / std per metric (delay, queue, throughput, drop rate, Jain) for the report
+java -cp target/redsim.jar redsim.stats.SeedStats "$out" > "$out/pooled_stats.csv"
+echo "pooled stats: $out/pooled_stats.csv"
