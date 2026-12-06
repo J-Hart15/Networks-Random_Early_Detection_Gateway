@@ -171,8 +171,8 @@ public class SimTest {
             4.08,               // 4 ms for prop delay source-gateway
             4.257777777777778,  // ((1000 byte * 8 bits/byte ) * 1000 seconds ) / 45e6 bps = 0.177777777778 milliseconds download 
             6.257777777777778,  // 2 ms for prop delay gateway-sink
-            8.08,               // 4 ms for prop delay gateway-source (ACK for initial packet)
             8.257777777777779,  // 2 ms for prop delay sink-gateway (ACK)
+            12.257777777777779, // 4 ms for prop delay gateway-source (gateway forwards the sink's ACK)
             1000.0              // 1000 ms = 1 second ACK timeout from TCP
         };
 
@@ -215,10 +215,10 @@ public class SimTest {
         assertEquals(sink, event5.getRecipientOfPacket());
 
         assertEquals(PacketType.ACK, event6.getPacket().getPacketType());
-        assertEquals(source1, event6.getRecipientOfPacket());
+        assertEquals(gateway, event6.getRecipientOfPacket());
 
         assertEquals(PacketType.ACK, event7.getPacket().getPacketType());
-        assertEquals(gateway, event7.getRecipientOfPacket());
+        assertEquals(source1, event7.getRecipientOfPacket());
 
         assertEquals(0, event8.getPacketId());
         assertEquals(source1, event8.getDevice());
