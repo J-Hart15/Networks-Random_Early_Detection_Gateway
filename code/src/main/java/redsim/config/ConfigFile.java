@@ -45,13 +45,12 @@ public class ConfigFile {
     // Sink
     public final double sinkGatewayPropDelay;   // ms, ACK travel time from sink to gateway
 
-    // TODO: init values for arrays
     // TrafficSource (index i = flow id)
     public final int[] sourceChannelDataRateInbps;       // constructor
     public final int[] sourcePacketTravelTimeToGateway;  // constructor, ms
     public final String[] sourceModel;                   // POISSON -> poissonTraffic, PARETO -> paretoTraffic
 
-    //TODO: Some of these are set in the Traffic Source file, may need to call to this file.
+    
     public final double[] sourcePacketsPerSecond;        // both traffic setters
     public final double[] sourceParetoAlpha;             // paretoTraffic only; 0 for Poisson
     public final int packetSizeBytes;                    // both traffic setters (also feeds typicalTransmissionTime)
@@ -196,7 +195,7 @@ public class ConfigFile {
         this.sinkGatewayPropDelay = sinkGatewayPropDelay;
         this.packetSizeBytes = packetSizeBytes;
         this.maxWindow = maxWindow;
-        this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; //TODO: add to prop file and args
+        this.sinkGatewayDataRateInbps = sinkGatewayDataRateInbps; 
 
         // Make the arrays
         int[] sourceDataRates = new int[this.sourceCount];
