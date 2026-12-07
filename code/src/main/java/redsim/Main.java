@@ -97,6 +97,7 @@ public class Main {
             //8. Finish
             stats.writeSummary(sources, cfg.simDuration);
             stats.printSummary(sources, cfg.simDuration);
+            CsvTraceWriter.writeCwnd(outDir.resolve("congestion_window.csv"), sources);
         } catch (IOException e) {
             System.err.println("error: writing results failed: " + e.getMessage());
             System.exit(1);
@@ -105,6 +106,8 @@ public class Main {
         try {
             new PlotTrace(outDir.resolve(cfg.traceFile), cfg.queueType)
                     .createPlots(outDir.resolve("queue.png"), 0, cfg.simDuration, cfg.qBufferSize);
+            PlotTrace.createCwndPlot(outDir.resolve("congestion_window.csv"), outDir.resolve("congestion_window.png"),
+                    cfg.queueType + ": congestion window per flow", 0, cfg.simDuration, cfg.maxWindow);
         } catch (IOException e) {
             System.err.println("warning: plotting failed: " + e.getMessage());
         }

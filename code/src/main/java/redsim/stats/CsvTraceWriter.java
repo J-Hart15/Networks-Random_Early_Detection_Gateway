@@ -7,6 +7,9 @@ import java.io.PrintWriter;
 import java.nio.file.Path;
 
 import java.util.Locale;
+
+import redsim.traffic.TrafficSource;
+
 public class CsvTraceWriter implements AutoCloseable {
     private final Path filePath;
     private final PrintWriter outWriter;
@@ -27,6 +30,16 @@ public class CsvTraceWriter implements AutoCloseable {
     }
     public void logPacketSent(double timeMs, int packetId, int sourceID, String event){
         outWriter.printf(Locale.ROOT, "%.5f,%s,%d,%d,,,,\n", timeMs, event, packetId, sourceID);
+    }
+
+    /** Writes every source's congestion-window changes: one row per change, grouped by source. */
+    public static void writeCwnd(Path file, TrafficSource[] sources) throws IOException {
+        try (PrintWriter w = new PrintWriter(file.toFile())) {
+            w.println("Time(ms),Source_ID,Congestion_Window(packets)");
+            for (TrafficSource s : sources)
+                for (double[] p : s.getCwndLog())
+                    w.printf(Locale.ROOT, "%.5f,%d,%.4f\n", p[0], s.getSourceID(), p[1]);
+        }
     }
 
     public static void replay(Path filePath, double simDuration) {

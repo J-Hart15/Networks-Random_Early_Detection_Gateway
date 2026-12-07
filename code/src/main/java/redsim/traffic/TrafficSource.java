@@ -15,8 +15,10 @@ import redsim.sim.SourceGetsNewPacketEvent;
 import redsim.sim.TransmissionCompleteEvent;
 import redsim.stats.CsvTraceWriter;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -131,6 +133,9 @@ public class TrafficSource implements NetworkingDevice {
 
     // Amount of packets that can be unacknowledged at once
     private double congestionWindow = 1.0;
+
+    // {time ms, congestion window} each time the window changes, written to cwnd.csv for the window plot
+    private final List<double[]> cwndLog = new ArrayList<>(List.of(new double[] {0, 1.0}));
 
     // Helps with loss detection for packet control
     private double slowStartThreshold = 64.0;
@@ -342,6 +347,7 @@ public class TrafficSource implements NetworkingDevice {
             }
         }
         congestionWindow = Math.min(congestionWindow, maxWindow);
+        logCwnd();
         trySendWithinWindow();
     }
 
@@ -380,6 +386,7 @@ public class TrafficSource implements NetworkingDevice {
         dupAckCount = 0;
         inFastRecovery = false;
         retransmissionTimeout = Math.min(retransmissionTimeout * 2, MAX_RetransmissionTimeout);
+        logCwnd();
 
         nextSeq = base;
         timerSeq = -1;
@@ -579,6 +586,15 @@ public class TrafficSource implements NetworkingDevice {
     }
     public int getSourceID(){
         return sourceID;
+    }
+
+    public List<double[]> getCwndLog(){
+        return cwndLog;
+    }
+
+    private void logCwnd(){
+        if (cwndLog.get(cwndLog.size() - 1)[1] != congestionWindow)
+            cwndLog.add(new double[] {simulator.now(), congestionWindow});
     }
 
     public String getName() {

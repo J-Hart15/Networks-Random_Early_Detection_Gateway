@@ -13,6 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import javax.imageio.ImageIO;
 
 public class PlotTrace {
@@ -21,6 +23,7 @@ public class PlotTrace {
     private static final Color INSTANT = new Color(120, 120, 120), AVERAGE = new Color(0, 90, 200);
     private static final Color[] DROP_COLOR = {new Color(240, 150, 0), new Color(210, 0, 0), new Color(130, 0, 170)};
     private static final String[] DROP_NAME = {"RAND_DROP", "FORCED_DROP", "BUFFER_FULL"};
+    private static final Color[] FLOW_COLOR = {new Color(0, 90, 200), new Color(230, 120, 0), new Color(0, 150, 70), new Color(170, 0, 170)};
 
     Path tracePath;
     String title;
@@ -106,6 +109,76 @@ public class PlotTrace {
         if (!isDropTail) lx = legend(g, lx, 50, AVERAGE, "average queue", false);
         for (int k = 0; k < 3; k++)
             if (dropCount[k] > 0) lx = legend(g, lx, 50, DROP_COLOR[k], DROP_NAME[k] + " (" + dropCount[k] + ")", true);
+
+        g.dispose();
+        if (out.getParent() != null) Files.createDirectories(out.getParent());
+        ImageIO.write(img, "png", out.toFile());
+    }
+
+    /** Plots each source's congestion window over time (one coloured line per flow) from cwnd.csv. */
+    public static void createCwndPlot(Path cwndCsv, Path out, String title, double fromMs, double toMs, double yMax) throws IOException {
+        Map<Integer, List<double[]>> flows = new TreeMap<>();
+        try (BufferedReader br = Files.newBufferedReader(cwndCsv)) {
+            br.readLine(); // header
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] v = line.split(",");
+                double t = Double.parseDouble(v[0]);
+                if (t >= fromMs && t <= toMs)
+                    flows.computeIfAbsent(Integer.parseInt(v[1]), k -> new ArrayList<>()).add(new double[] {t, Double.parseDouble(v[2])});
+            }
+        }
+
+        BufferedImage img = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, WIDTH, HEIGHT);
+
+        int x1 = LEFT, x2 = WIDTH - RIGHT, yTop = TOP, yBot = HEIGHT - BOTTOM;
+        Scale sc = new Scale(fromMs, toMs, x1, x2, yMax, yTop, yBot);
+
+        // grid, ticks and labels (same as the queue plot, y in steps of 16 up to the 64-packet max window)
+        g.setStroke(new BasicStroke(1f));
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 26));
+        for (double yv = 0; yv <= yMax + 1e-9; yv += 16) {
+            int py = sc.y(yv);
+            g.setColor(new Color(225, 225, 225));
+            g.drawLine(x1, py, x2, py);
+            g.setColor(Color.BLACK);
+            g.drawString(String.format("%.0f", yv), x1 - 70, py + 9);
+        }
+        for (int k = 0; k <= 5; k++) {
+            double xv = fromMs + (toMs - fromMs) * k / 5;
+            int px = sc.x(xv);
+            g.setColor(new Color(225, 225, 225));
+            g.drawLine(px, yTop, px, yBot);
+            g.setColor(Color.BLACK);
+            g.drawString(String.format("%.0f", xv), px - 30, yBot + 40);
+        }
+        g.setColor(Color.BLACK);
+        g.drawRect(x1, yTop, x2 - x1, yBot - yTop);
+        g.drawString("time (ms)", (x1 + x2) / 2 - 60, yBot + 85);
+        Graphics2D rot = (Graphics2D) g.create();
+        rot.rotate(-Math.PI / 2);
+        rot.drawString("congestion window (packets)", -(yTop + yBot) / 2 - 170, x1 - 95);
+        rot.dispose();
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 32));
+        g.drawString(title, x1, 55);
+        int lx = x1 + g.getFontMetrics().stringWidth(title) + 80; // legend starts after the title
+
+        // one step line per flow
+        g.setClip(x1, yTop, x2 - x1, yBot - yTop);
+        g.setStroke(new BasicStroke(2f));
+        for (Map.Entry<Integer, List<double[]>> f : flows.entrySet()) {
+            g.setColor(FLOW_COLOR[f.getKey() % FLOW_COLOR.length]);
+            g.draw(path(f.getValue(), sc, true));
+        }
+        g.setClip(null);
+
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 26));
+        for (int id : flows.keySet())
+            lx = legend(g, lx, 50, FLOW_COLOR[id % FLOW_COLOR.length], "source " + id, false);
 
         g.dispose();
         if (out.getParent() != null) Files.createDirectories(out.getParent());
